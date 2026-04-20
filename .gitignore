@@ -1,0 +1,15 @@
+node_modules
+.turbo
+.next
+dist
+build
+.connector-downloads
+*.log
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+coverage
+pnpm-lock.yaml
+prisma/migrations

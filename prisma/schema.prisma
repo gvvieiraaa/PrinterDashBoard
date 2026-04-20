@@ -1,0 +1,482 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  OWNER
+  ADMIN
+  OPERATOR
+  VIEWER
+}
+
+enum PrinterStatus {
+  OFFLINE
+  IDLE
+  PREPARING
+  PRINTING
+  PAUSED
+  ERROR
+  MAINTENANCE
+}
+
+enum JobStatus {
+  DRAFT
+  QUEUED
+  READY
+  DISPATCHING
+  PRINTING
+  PAUSED
+  COMPLETED
+  FAILED
+  CANCELED
+}
+
+enum QueuePriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+enum ConnectorStatus {
+  ONLINE
+  DEGRADED
+  OFFLINE
+  STOPPED
+}
+
+enum AlertSeverity {
+  INFO
+  WARNING
+  ERROR
+  CRITICAL
+}
+
+model Organization {
+  id            String          @id @default(cuid())
+  name          String
+  slug          String          @unique
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  users         User[]
+  locations     Location[]
+  printers      Printer[]
+  filaments     Filament[]
+  projects      Project[]
+  fileAssets    FileAsset[]
+  printProfiles PrintProfile[]
+  jobs          Job[]
+  queueEntries  QueueEntry[]
+  connectors    ConnectorNode[]
+  alerts        Alert[]
+  notifications Notification[]
+  auditLogs     AuditLog[]
+}
+
+model User {
+  id             String         @id @default(cuid())
+  organizationId String
+  email          String         @unique
+  name           String
+  role           UserRole
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  uploadedFiles  FileAsset[]
+  createdJobs    Job[]
+  notifications  Notification[]
+  auditLogs      AuditLog[]
+
+  @@index([organizationId, role])
+}
+
+model Location {
+  id             String       @id @default(cuid())
+  organizationId String
+  name           String
+  code           String
+  timezone       String
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  printers       Printer[]
+
+  @@unique([organizationId, code])
+  @@index([organizationId, name])
+}
+
+model Printer {
+  id                  String                  @id @default(cuid())
+  organizationId      String
+  locationId          String?
+  name                String
+  vendor              String
+  model               String
+  serialNumber        String?                 @unique
+  status              PrinterStatus           @default(OFFLINE)
+  buildVolumeXMm      Int                     @default(256)
+  buildVolumeYMm      Int                     @default(256)
+  buildVolumeZMm      Int                     @default(256)
+  nozzleDiameterMm    Float                   @default(0.4)
+  supportedMaterials  String[]
+  hasAms              Boolean                 @default(false)
+  maintenanceBlocked  Boolean                 @default(false)
+  maintenanceReason   String?
+  lastSeenAt          DateTime?
+  createdAt           DateTime                @default(now())
+  updatedAt           DateTime                @updatedAt
+  organization        Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  location            Location?               @relation(fields: [locationId], references: [id], onDelete: SetNull)
+  snapshots           PrinterStatusSnapshot[]
+  events              PrinterEvent[]
+  amsUnits            AmsUnit[]
+  jobs                Job[]
+  jobAttempts         JobAttempt[]
+  queueEntries        QueueEntry[]
+  alerts              Alert[]
+
+  @@unique([organizationId, name])
+  @@index([organizationId, status])
+  @@index([organizationId, maintenanceBlocked])
+  @@index([locationId])
+}
+
+model PrinterStatusSnapshot {
+  id                  String        @id @default(cuid())
+  printerId           String
+  status              PrinterStatus
+  nozzleTemperatureC  Float?
+  bedTemperatureC     Float?
+  chamberTemperatureC Float?
+  progressPercent     Float?
+  activeJobId         String?
+  connected           Boolean       @default(false)
+  capturedAt          DateTime      @default(now())
+  printer             Printer       @relation(fields: [printerId], references: [id], onDelete: Cascade)
+  activeJob           Job?          @relation(fields: [activeJobId], references: [id], onDelete: SetNull)
+
+  @@index([printerId, capturedAt(sort: Desc)])
+  @@index([status, capturedAt(sort: Desc)])
+}
+
+model PrinterEvent {
+  id         String         @id @default(cuid())
+  printerId  String
+  eventType  String
+  severity   AlertSeverity?
+  message    String
+  payload    Json?
+  occurredAt DateTime       @default(now())
+  createdAt  DateTime       @default(now())
+  printer    Printer        @relation(fields: [printerId], references: [id], onDelete: Cascade)
+
+  @@index([printerId, occurredAt(sort: Desc)])
+  @@index([eventType])
+}
+
+model AmsUnit {
+  id         String    @id @default(cuid())
+  printerId  String
+  unitNumber Int
+  name       String
+  enabled    Boolean   @default(true)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  printer    Printer   @relation(fields: [printerId], references: [id], onDelete: Cascade)
+  slots      AmsSlot[]
+
+  @@unique([printerId, unitNumber])
+}
+
+model AmsSlot {
+  id            String    @id @default(cuid())
+  amsUnitId     String
+  filamentId    String?
+  slotNumber    Int
+  isLoaded      Boolean   @default(false)
+  loadedAt      DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  amsUnit       AmsUnit   @relation(fields: [amsUnitId], references: [id], onDelete: Cascade)
+  filament      Filament? @relation(fields: [filamentId], references: [id], onDelete: SetNull)
+
+  @@unique([amsUnitId, slotNumber])
+  @@index([filamentId])
+}
+
+model Filament {
+  id                    String    @id @default(cuid())
+  organizationId        String
+  name                  String
+  brand                 String
+  material              String
+  colorHex              String
+  spoolWeightGrams      Int
+  remainingWeightGrams  Int
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  organization          Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  amsSlots              AmsSlot[]
+
+  @@index([organizationId, material])
+}
+
+model Project {
+  id             String         @id @default(cuid())
+  organizationId String
+  name           String
+  slug           String
+  description    String?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  fileAssets     FileAsset[]
+  printProfiles  PrintProfile[]
+  jobs           Job[]
+
+  @@unique([organizationId, slug])
+  @@index([organizationId, name])
+}
+
+model FileAsset {
+  id             String       @id @default(cuid())
+  organizationId String
+  projectId      String
+  uploadedById   String?
+  name           String
+  storageKey     String
+  checksum       String
+  mimeType       String
+  sizeBytes      Int
+  sourceType     String
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  project        Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  uploadedBy     User?        @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  jobs           Job[]
+
+  @@unique([projectId, storageKey])
+  @@index([organizationId, createdAt(sort: Desc)])
+}
+
+model PrintProfile {
+  id             String       @id @default(cuid())
+  organizationId String
+  projectId      String
+  name           String
+  nozzleTempC       Int
+  bedTempC          Int
+  layerHeightMm     Float
+  printSpeedMmS     Int
+  requiresAms       Boolean      @default(false)
+  requiredNozzleMm  Float?
+  requiredMaterial  String?
+  minBuildVolumeXMm Int?
+  minBuildVolumeYMm Int?
+  minBuildVolumeZMm Int?
+  metadata          Json?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  project           Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  jobs              Job[]
+
+  @@unique([projectId, name])
+  @@index([organizationId])
+}
+
+model Job {
+  id                String                 @id @default(cuid())
+  organizationId    String
+  projectId         String
+  fileAssetId       String
+  printProfileId    String
+  createdById       String
+  printerId         String?
+  title             String
+  quantity          Int
+  priority          QueuePriority         @default(NORMAL)
+  status            JobStatus             @default(DRAFT)
+  requiredMaterial  String?
+  requiresAms       Boolean               @default(false)
+  requiredNozzleMm  Float?
+  minBuildVolumeXMm Int?
+  minBuildVolumeYMm Int?
+  minBuildVolumeZMm Int?
+  requestedStartAt  DateTime?
+  readyAt           DateTime?
+  startedAt         DateTime?
+  pausedAt          DateTime?
+  completedAt       DateTime?
+  failedAt          DateTime?
+  canceledAt        DateTime?
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
+  organization      Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  project           Project               @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  fileAsset         FileAsset             @relation(fields: [fileAssetId], references: [id], onDelete: Restrict)
+  printProfile      PrintProfile          @relation(fields: [printProfileId], references: [id], onDelete: Restrict)
+  createdBy         User                  @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  printer           Printer?              @relation(fields: [printerId], references: [id], onDelete: SetNull)
+  snapshots         PrinterStatusSnapshot[]
+  attempts          JobAttempt[]
+  queueEntries      QueueEntry[]
+  alerts            Alert[]
+
+  @@index([organizationId, status, createdAt(sort: Desc)])
+  @@index([printerId, status])
+  @@index([projectId])
+}
+
+model JobAttempt {
+  id                  String         @id @default(cuid())
+  jobId               String
+  printerId           String?
+  connectorNodeId     String?
+  attemptNumber       Int
+  status              JobStatus
+  startedAt           DateTime       @default(now())
+  completedAt         DateTime?
+  failureReason       String?
+  operationalMetadata Json?
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+  job                 Job            @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  printer             Printer?       @relation(fields: [printerId], references: [id], onDelete: SetNull)
+  connectorNode       ConnectorNode? @relation(fields: [connectorNodeId], references: [id], onDelete: SetNull)
+
+  @@unique([jobId, attemptNumber])
+  @@index([printerId, startedAt(sort: Desc)])
+  @@index([connectorNodeId, startedAt(sort: Desc)])
+}
+
+model QueueEntry {
+  id             String        @id @default(cuid())
+  organizationId String
+  jobId          String
+  printerId      String?
+  priority       QueuePriority @default(NORMAL)
+  position       Int
+  queueLabel     String
+  notes          String?
+  enqueuedAt     DateTime      @default(now())
+  availableAt    DateTime      @default(now())
+  scheduledFor            DateTime?
+  lockedAt                DateTime?
+  lockExpiresAt           DateTime?
+  lockedByConnectorNodeId String?
+  dispatchedAt            DateTime?
+  completedAt             DateTime?
+  cancelledAt             DateTime?
+  createdAt               DateTime      @default(now())
+  updatedAt               DateTime      @updatedAt
+  organization            Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  job                     Job           @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  printer                 Printer?      @relation(fields: [printerId], references: [id], onDelete: SetNull)
+  lockedByConnector       ConnectorNode? @relation("QueueEntryLockConnector", fields: [lockedByConnectorNodeId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, printerId, priority, position])
+  @@index([jobId, createdAt(sort: Desc)])
+  @@index([availableAt, lockedAt])
+  @@index([lockedByConnectorNodeId, lockExpiresAt])
+}
+
+model ConnectorNode {
+  id               String               @id @default(cuid())
+  organizationId   String
+  name             String
+  status           ConnectorStatus      @default(OFFLINE)
+  version          String
+  host             String?
+  lastHeartbeatAt  DateTime?
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+  organization     Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  heartbeats         ConnectorHeartbeat[]
+  jobAttempts        JobAttempt[]
+  lockedQueueEntries QueueEntry[]         @relation("QueueEntryLockConnector")
+  alerts             Alert[]
+
+  @@unique([organizationId, name])
+  @@index([organizationId, status])
+}
+
+model ConnectorHeartbeat {
+  id              String          @id @default(cuid())
+  connectorNodeId String
+  status          ConnectorStatus
+  queueDepth      Int
+  printerCount    Int
+  metadata        Json?
+  observedAt      DateTime        @default(now())
+  connectorNode   ConnectorNode   @relation(fields: [connectorNodeId], references: [id], onDelete: Cascade)
+
+  @@index([connectorNodeId, observedAt(sort: Desc)])
+}
+
+model Alert {
+  id               String          @id @default(cuid())
+  organizationId   String
+  printerId        String?
+  jobId            String?
+  connectorNodeId  String?
+  severity         AlertSeverity
+  title            String
+  message          String
+  metadata         Json?
+  acknowledgedAt   DateTime?
+  resolvedAt       DateTime?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  organization     Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  printer          Printer?        @relation(fields: [printerId], references: [id], onDelete: SetNull)
+  job              Job?            @relation(fields: [jobId], references: [id], onDelete: SetNull)
+  connectorNode    ConnectorNode?  @relation(fields: [connectorNodeId], references: [id], onDelete: SetNull)
+  notifications    Notification[]
+
+  @@index([organizationId, severity, createdAt(sort: Desc)])
+  @@index([printerId, resolvedAt])
+}
+
+model Notification {
+  id             String       @id @default(cuid())
+  organizationId String
+  userId         String?
+  alertId        String?
+  channel        String
+  subject        String
+  body           String
+  sentAt         DateTime?
+  readAt         DateTime?
+  metadata       Json?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  alert          Alert?       @relation(fields: [alertId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, createdAt(sort: Desc)])
+  @@index([userId, readAt])
+}
+
+model AuditLog {
+  id             String       @id @default(cuid())
+  organizationId String
+  userId         String?
+  action         String
+  resourceType   String
+  resourceId     String
+  metadata       Json?
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, createdAt(sort: Desc)])
+  @@index([resourceType, resourceId])
+}
