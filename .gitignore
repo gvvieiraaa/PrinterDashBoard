@@ -12,4 +12,5 @@ build
 .env.production.local
 coverage
 pnpm-lock.yaml
+.superpowers/
 prisma/migrations
