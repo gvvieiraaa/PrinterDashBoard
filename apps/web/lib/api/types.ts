@@ -138,6 +138,7 @@ export interface QueueEntrySummaryDto {
   id: string;
   position: number;
   priority: QueuePriority;
+  source: 'MANUAL' | 'AUTO_ASSIGN';
   printerId: string | null;
   queueLabel: string;
   notes: string | null;

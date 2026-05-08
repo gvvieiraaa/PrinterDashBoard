@@ -2,6 +2,7 @@ export function toQueueEntryDto(entry: {
   id: string;
   position: number;
   priority: string;
+  source: string;
   printerId: string | null;
   queueLabel: string;
   notes?: string | null;
@@ -38,6 +39,7 @@ export function toQueueEntryDto(entry: {
     id: entry.id,
     position: entry.position,
     priority: entry.priority,
+    source: entry.source,
     printerId: entry.printerId,
     queueLabel: entry.queueLabel,
     notes: entry.notes ?? null,
