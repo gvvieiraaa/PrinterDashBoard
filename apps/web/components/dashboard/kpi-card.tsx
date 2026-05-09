@@ -1,33 +1,49 @@
 'use client';
 
-import { Card, CardContent } from '@print-farm/ui';
-import type { LucideIcon } from 'lucide-react';
+type KpiVariant = 'default' | 'blue' | 'green' | 'amber' | 'red';
+
+const VARIANT_VALUE_COLOR: Record<KpiVariant, string> = {
+  default: '#e6edf3',
+  blue: '#388bfd',
+  green: '#3fb950',
+  amber: '#d29922',
+  red: '#f85149',
+};
+
+const VARIANT_DOT_COLOR: Record<KpiVariant, string> = {
+  default: '#484f58',
+  blue: '#388bfd',
+  green: '#3fb950',
+  amber: '#d29922',
+  red: '#f85149',
+};
 
 export function KpiCard({
   label,
   value,
-  description,
-  icon: Icon,
+  variant = 'default',
 }: {
   label: string;
-  value: string | number;
-  description: string;
-  icon: LucideIcon;
+  value: number;
+  variant?: KpiVariant;
 }): React.JSX.Element {
   return (
-    <Card className="border-white/10 bg-[#0b1220]/85 shadow-2xl shadow-black/20">
-      <CardContent className="p-5">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-[0.2em] text-slate-400">{label}</p>
-            <p className="mt-4 text-4xl font-semibold tracking-tight text-white">{value}</p>
-            <p className="mt-2 text-sm text-slate-400">{description}</p>
-          </div>
-          <div className="rounded-2xl bg-[#8ef58a]/10 p-3 text-[#8ef58a]">
-            <Icon className="h-5 w-5" />
-          </div>
-        </div>
-      </CardContent>
-    </Card>
+    <div className="rounded-[8px] border border-[#30363d] bg-[#161b22] p-4">
+      <p
+        className="text-[28px] font-bold leading-none tabular-nums"
+        style={{ color: VARIANT_VALUE_COLOR[variant] }}
+      >
+        {value}
+      </p>
+      <div className="mt-2 flex items-center gap-[6px]">
+        <span
+          className="h-[6px] w-[6px] flex-shrink-0 rounded-full"
+          style={{ backgroundColor: VARIANT_DOT_COLOR[variant] }}
+        />
+        <p className="text-[11px] font-semibold uppercase tracking-[0.5px] text-[#484f58]">
+          {label}
+        </p>
+      </div>
+    </div>
   );
 }
