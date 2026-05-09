@@ -1,4 +1,4 @@
-import { patchQueueEntrySchema, type QueuePriority } from '@print-farm/shared';
+import { patchQueueEntrySchema } from '@print-farm/shared';
 
 import { assertOrgAccess } from '@/lib/api/assert-org-access';
 import { safeRouteHandler } from '@/lib/api/safe-action';
@@ -12,22 +12,16 @@ export async function PATCH(request: Request, { params }: RouteParams): Promise<
   return safeRouteHandler(async () => {
     const context = await assertOrgAccess(request);
     const { id } = await params;
-    const input = patchQueueEntrySchema.parse(await request.json());
-
-    // Build data object, filtering out undefined values
-    const data: { priority?: QueuePriority; printerId?: string | null } = {};
-    if ('priority' in input && input.priority !== undefined) {
-      data.priority = input.priority as QueuePriority;
-    }
-    if ('printerId' in input && input.printerId !== undefined) {
-      data.printerId = input.printerId;
-    }
+    const { priority, printerId } = patchQueueEntrySchema.parse(await request.json());
 
     return queueService.updateEntry({
       organizationId: context.organizationId,
       queueEntryId: id,
       actorUserId: context.userId,
-      data,
+      data: {
+        ...(priority !== undefined && { priority }),
+        ...(printerId !== undefined && { printerId }),
+      },
     });
   });
 }
