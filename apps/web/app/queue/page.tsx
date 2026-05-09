@@ -1,50 +1,27 @@
 'use client';
 
-import { useMemo, useState, useTransition } from 'react';
+import { useState, useTransition } from 'react';
 
-import { AppPageHeader } from '@/components/common/app-page-header';
 import { EmptyState } from '@/components/common/empty-state';
 import { ErrorState } from '@/components/common/error-state';
 import { LoadingState } from '@/components/common/loading-state';
-import { QueueBoard } from '@/components/queue/queue-board';
-import { QueueFilters, type QueueFiltersValue } from '@/components/queue/queue-filters';
-import { QueueList } from '@/components/queue/queue-list';
+import { QueueEntrySlideOver } from '@/components/queue/queue-entry-slide-over';
+import { QueueTable, type QueueFilterValue } from '@/components/queue/queue-table';
+import { useConnectors } from '@/hooks/use-connectors';
 import { usePrinters } from '@/hooks/use-printers';
 import { useQueue } from '@/hooks/use-queue';
-import type { QueueEntrySummaryDto } from '@/lib/api/types';
 
 export default function QueuePage(): React.JSX.Element {
-  const [filters, setFilters] = useState<QueueFiltersValue>({
-    printerId: '',
-    priority: '',
-    status: '',
-    material: '',
-    search: '',
-  });
-  const [isPending, startTransition] = useTransition();
+  const [activeFilter, setActiveFilter] = useState<QueueFilterValue>(undefined);
+  const [selectedEntryId, setSelectedEntryId] = useState<string | null>(null);
+  const [, startTransition] = useTransition();
 
-  const queryFilters = useMemo(
-    () => ({
-      page: 1,
-      pageSize: 100,
-      ...(filters.printerId === 'global'
-        ? { printerId: null }
-        : filters.printerId
-          ? { printerId: filters.printerId }
-          : {}),
-      ...(filters.priority ? { priority: filters.priority as never } : {}),
-      ...(filters.status ? { status: filters.status } : {}),
-      ...(filters.material.trim() ? { material: filters.material.trim() } : {}),
-      ...(filters.search.trim() ? { search: filters.search.trim() } : {}),
-    }),
-    [filters],
-  );
-
-  const queue = useQueue(queryFilters);
+  const queue = useQueue({ page: 1, pageSize: 200 });
   const printers = usePrinters({ page: 1, pageSize: 100 });
+  const connectors = useConnectors();
 
   if (queue.isLoading || printers.isLoading) {
-    return <LoadingState title="Carregando fila operacional" />;
+    return <LoadingState title="Carregando fila" />;
   }
 
   if (queue.error || printers.error || !queue.data) {
@@ -59,74 +36,83 @@ export default function QueuePage(): React.JSX.Element {
     );
   }
 
-  const items = queue.data.items;
+  const entries = queue.data.items;
+  const printerList = printers.data?.items ?? [];
+  const activeConnector = connectors.data?.find((c) => c.status === 'ONLINE');
+  const selectedEntry = selectedEntryId ? (entries.find((e) => e.id === selectedEntryId) ?? null) : null;
 
-  const reorderWithinScope = (sourceId: string, targetId: string, printerId: string | null) => {
-    const scoped = items.filter((entry) => (printerId === null ? !entry.printerId : entry.printerId === printerId));
-    const sourceIndex = scoped.findIndex((entry) => entry.id === sourceId);
-    const targetIndex = scoped.findIndex((entry) => entry.id === targetId);
+  function handleBumpToTop(entryId: string) {
+    const entry = entries.find((e) => e.id === entryId);
+    if (!entry) return;
 
-    if (sourceIndex < 0 || targetIndex < 0) {
-      return;
-    }
-
-    const reordered = [...scoped];
-    const [moved] = reordered.splice(sourceIndex, 1);
-    if (!moved) {
-      return;
-    }
-    reordered.splice(targetIndex, 0, moved);
+    const scope = entries.filter((e) => e.printerId === entry.printerId);
+    const others = scope.filter((e) => e.id !== entryId);
+    const reordered = [entry, ...others].map((e, i) => ({
+      queueEntryId: e.id,
+      position: i + 1,
+    }));
 
     startTransition(async () => {
-      await queue.reorder({
-        printerId,
-        entries: reordered.map((entry, index) => ({
-          queueEntryId: entry.id,
-          position: index + 1,
-        })),
-      });
+      await queue.reorder({ printerId: entry.printerId ?? null, entries: reordered });
     });
-  };
+  }
 
   return (
-    <div className="space-y-8">
-      <AppPageHeader
-        eyebrow="Dispatch queue"
-        title="Queue"
-        description="Visao operacional da fila global e das filas dedicadas por impressora, com reorder manual persistido, filtros reais e destaque visual para urgencia e bloqueio."
-      />
+    <div className="space-y-4">
+      {activeConnector ? (
+        <div className="flex items-center gap-2 rounded-[6px] border border-[rgba(163,113,247,0.15)] bg-[rgba(163,113,247,0.06)] px-4 py-[5px] text-[11px] text-[#a371f7]">
+          <span className="h-[6px] w-[6px] animate-pulse rounded-full bg-[#a371f7] shadow-[0_0_5px_#a371f7]" />
+          <span>Agente ativo · {activeConnector.name}</span>
+          <button
+            type="button"
+            className="ml-auto underline underline-offset-2 opacity-70 hover:opacity-100"
+          >
+            Pausar agente
+          </button>
+        </div>
+      ) : null}
 
-      <QueueFilters value={filters} printers={printers.data?.items ?? []} onChange={setFilters} />
-
-      {items.length === 0 ? (
+      {entries.length === 0 ? (
         <EmptyState
           title="Fila vazia"
-          description="Nao ha entradas para os filtros selecionados. Quando novos jobs forem enfileirados eles aparecerao aqui."
+          description="Nenhum job na fila. Quando novos jobs forem enfileirados eles aparecerão aqui."
         />
       ) : (
-        <>
-          <QueueBoard
-            entries={items}
-            printers={printers.data?.items ?? []}
-            onReorder={reorderWithinScope}
-            onAutoAssign={() =>
-              startTransition(async () => {
-                await queue.autoAssign();
-              })
-            }
-          />
-
-          <section className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xl font-semibold text-white">Flat operational list</h2>
-              <span className="text-sm text-slate-400">
-                {items.length} entries {isPending ? '· updating' : ''}
-              </span>
-            </div>
-            <QueueList entries={items as QueueEntrySummaryDto[]} />
-          </section>
-        </>
+        <QueueTable
+          entries={entries}
+          printers={printerList}
+          activeFilter={activeFilter}
+          onFilterChange={setActiveFilter}
+          onReorder={(reordered, printerId) =>
+            startTransition(async () => {
+              await queue.reorder({ printerId, entries: reordered });
+            })
+          }
+          onAutoAssign={() =>
+            startTransition(async () => {
+              await queue.autoAssign();
+            })
+          }
+          onEntryClick={(entry) => setSelectedEntryId(entry.id)}
+          {...(selectedEntry ? { selectedEntryId: selectedEntry.id } : {})}
+        />
       )}
+
+      {selectedEntry ? (
+        <QueueEntrySlideOver
+          entry={selectedEntry}
+          printers={printerList}
+          onClose={() => setSelectedEntryId(null)}
+          onUpdate={async (id, data) => {
+            await queue.update(id, data);
+          }}
+          onCancel={async (id) => {
+            await queue.cancel(id);
+            setSelectedEntryId(null);
+          }}
+          onBumpToTop={handleBumpToTop}
+        />
+      ) : null}
     </div>
   );
 }
