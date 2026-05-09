@@ -1,4 +1,4 @@
-import type { QueuePriority, ReorderQueueInput } from '@print-farm/shared';
+import type { PatchQueueEntryInput, QueuePriority, ReorderQueueInput } from '@print-farm/shared';
 
 import type { PaginatedResponse, QueueEntrySummaryDto } from './types';
 
@@ -26,4 +26,12 @@ export function autoAssignQueue() {
   return apiClient.post<{ assignments: Array<{ queueEntryId: string; printerId: string }> }>(
     '/api/queue/auto-assign',
   );
+}
+
+export function updateQueueEntry(id: string, data: PatchQueueEntryInput) {
+  return apiClient.patch<QueueEntrySummaryDto>(`/api/queue/${id}`, data);
+}
+
+export function cancelQueueEntry(id: string) {
+  return apiClient.delete<{ success: boolean }>(`/api/queue/${id}`);
 }
