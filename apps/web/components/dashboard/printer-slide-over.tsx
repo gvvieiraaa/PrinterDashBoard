@@ -3,12 +3,13 @@
 import Link from 'next/link';
 import { X } from 'lucide-react';
 
+import type { PrinterStatus } from '@print-farm/shared';
 import type { DashboardOverviewDto } from '@/lib/api/types';
 
 type DashboardPrinter = DashboardOverviewDto['printers'][number];
 type RecentEvent = DashboardOverviewDto['recentEvents'][number];
 
-const STATUS_BADGE_CLASS: Record<string, string> = {
+const STATUS_BADGE_CLASS: Record<PrinterStatus, string> = {
   PRINTING: 'text-[#388bfd] bg-[rgba(56,139,253,0.1)] border-[#388bfd]',
   IDLE: 'text-[#3fb950] bg-[rgba(63,185,80,0.1)] border-[#3fb950]',
   PREPARING: 'text-[#3fb950] bg-[rgba(63,185,80,0.1)] border-[#3fb950]',
@@ -18,7 +19,7 @@ const STATUS_BADGE_CLASS: Record<string, string> = {
   OFFLINE: 'text-[#484f58] bg-[rgba(72,79,88,0.1)] border-[#484f58]',
 };
 
-const STATUS_LABEL: Record<string, string> = {
+const STATUS_LABEL: Record<PrinterStatus, string> = {
   PRINTING: 'Imprimindo',
   IDLE: 'Online',
   PREPARING: 'Preparando',
@@ -40,11 +41,16 @@ export function PrinterSlideOver({
   const snapshot = printer.snapshots[0];
   const currentJob = printer.jobs[0];
   const printerEvents = recentEvents.filter((e) => e.printer.id === printer.id);
-  const badgeClass = STATUS_BADGE_CLASS[printer.status] ?? STATUS_BADGE_CLASS['OFFLINE'];
+  const badgeClass = STATUS_BADGE_CLASS[printer.status];
 
   return (
     <>
-      <div className="fixed inset-0 z-40 bg-black/45" onClick={onClose} />
+      <button
+        type="button"
+        aria-label="Fechar"
+        className="fixed inset-0 z-40 cursor-default bg-black/45"
+        onClick={onClose}
+      />
 
       <div className="fixed inset-y-0 right-0 z-50 flex w-[360px] flex-col overflow-y-auto border-l border-[#30363d] bg-[#161b22]">
         {/* Header */}
@@ -63,7 +69,7 @@ export function PrinterSlideOver({
                 ].join(' ')}
               >
                 <span className="h-[4px] w-[4px] rounded-full bg-current" />
-                {STATUS_LABEL[printer.status] ?? printer.status}
+                {STATUS_LABEL[printer.status]}
               </span>
             </div>
           </div>
