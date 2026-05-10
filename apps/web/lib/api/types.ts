@@ -205,9 +205,9 @@ export interface JobDetailsDto {
     name: string;
     status: PrinterStatus;
   } | null;
-  project: ProjectSummaryDto;
-  fileAsset: FileAssetSummaryDto;
-  printProfile: PrintProfileSummaryDto;
+  project: ProjectSummaryDto | null;
+  fileAsset: FileAssetSummaryDto | null;
+  printProfile: PrintProfileSummaryDto | null;
   createdBy: {
     id: string;
     name: string | null;

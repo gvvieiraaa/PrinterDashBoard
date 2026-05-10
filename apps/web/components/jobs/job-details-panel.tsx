@@ -36,7 +36,7 @@ export function JobDetailsPanel({
             <div>
               <h2 className="text-2xl font-semibold text-white">{job.title}</h2>
               <p className="mt-2 text-sm text-slate-400">
-                {job.project.name} · {job.fileAsset.name}
+                {job.project?.name ?? 'No project'} · {job.fileAsset?.name ?? 'No file'}
               </p>
             </div>
             <div className="flex gap-2">

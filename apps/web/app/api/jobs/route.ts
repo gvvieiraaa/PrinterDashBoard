@@ -37,7 +37,7 @@ export async function POST(request: Request): Promise<Response> {
       input: {
         ...input,
         organizationId: context.organizationId,
-        createdById: context.userId ?? input.createdById ?? 'system',
+        createdById: context.userId ?? input.createdById,
       },
     });
   });
