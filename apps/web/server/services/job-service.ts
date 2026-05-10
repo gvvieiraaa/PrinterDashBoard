@@ -65,9 +65,9 @@ export const jobService = {
   }) {
     const createData = {
       organizationId: args.organizationId,
-      projectId: args.input.projectId,
-      fileAssetId: args.input.fileAssetId,
-      printProfileId: args.input.printProfileId,
+      projectId: args.input.projectId ?? null,
+      fileAssetId: args.input.fileAssetId ?? null,
+      printProfileId: args.input.printProfileId ?? null,
       createdById: args.input.createdById ?? args.actorUserId ?? args.input.createdById,
       printerId: args.input.printerId ?? null,
       title: args.input.title,

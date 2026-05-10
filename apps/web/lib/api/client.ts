@@ -75,4 +75,7 @@ export const apiClient = {
       body: JSON.stringify(body),
     });
   },
+  delete<T>(path: string) {
+    return request<T>(path, { method: 'DELETE' });
+  },
 };

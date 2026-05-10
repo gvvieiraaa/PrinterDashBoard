@@ -153,6 +153,13 @@ export const queueRepository = {
     });
   },
 
+  cancelEntry(queueEntryId: string) {
+    return db.queueEntry.update({
+      where: { id: queueEntryId },
+      data: { cancelledAt: new Date() },
+    });
+  },
+
   reorder(entries: { queueEntryId: string; position: number }[]) {
     return db.$transaction(
       entries.map((entry) =>

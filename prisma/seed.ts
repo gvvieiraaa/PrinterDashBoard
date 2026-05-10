@@ -1,3 +1,4 @@
+import bcrypt from 'bcryptjs';
 import {
   AlertSeverity,
   ConnectorStatus,
@@ -9,6 +10,8 @@ import {
 } from '@prisma/client';
 
 const prisma = new PrismaClient();
+
+const SEED_PASSWORD = process.env.SEED_PASSWORD ?? 'changeme123';
 
 async function main() {
   await prisma.notification.deleteMany();
@@ -39,6 +42,8 @@ async function main() {
     },
   });
 
+  const passwordHash = await bcrypt.hash(SEED_PASSWORD, 12);
+
   const [owner, operator] = await Promise.all([
     prisma.user.create({
       data: {
@@ -46,6 +51,7 @@ async function main() {
         email: 'owner@novafabrica3d.local',
         name: 'Ana Ribeiro',
         role: UserRole.OWNER,
+        passwordHash,
       },
     }),
     prisma.user.create({
@@ -54,6 +60,7 @@ async function main() {
         email: 'ops@novafabrica3d.local',
         name: 'Bruno Costa',
         role: UserRole.OPERATOR,
+        passwordHash,
       },
     }),
   ]);

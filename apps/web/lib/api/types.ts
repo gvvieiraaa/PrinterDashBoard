@@ -138,6 +138,7 @@ export interface QueueEntrySummaryDto {
   id: string;
   position: number;
   priority: QueuePriority;
+  source: 'MANUAL' | 'AUTO_ASSIGN';
   printerId: string | null;
   queueLabel: string;
   notes: string | null;
@@ -204,9 +205,9 @@ export interface JobDetailsDto {
     name: string;
     status: PrinterStatus;
   } | null;
-  project: ProjectSummaryDto;
-  fileAsset: FileAssetSummaryDto;
-  printProfile: PrintProfileSummaryDto;
+  project: ProjectSummaryDto | null;
+  fileAsset: FileAssetSummaryDto | null;
+  printProfile: PrintProfileSummaryDto | null;
   createdBy: {
     id: string;
     name: string | null;

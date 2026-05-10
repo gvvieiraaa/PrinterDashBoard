@@ -95,6 +95,62 @@ export const queueService = {
     return updated;
   },
 
+  async updateEntry(args: {
+    organizationId: string;
+    queueEntryId: string;
+    actorUserId?: string | null;
+    data: { priority?: QueuePriority; printerId?: string | null };
+  }) {
+    const entry = await queueRepository.findById(args.queueEntryId);
+
+    if (!entry || entry.organizationId !== args.organizationId) {
+      throw new NotFoundError('Queue entry not found');
+    }
+
+    const updated = await queueRepository.update(args.queueEntryId, {
+      ...('priority' in args.data ? { priority: args.data.priority } : {}),
+      ...('printerId' in args.data
+        ? { printerId: args.data.printerId, source: 'MANUAL' }
+        : {}),
+    });
+
+    await auditLogService.create({
+      organizationId: args.organizationId,
+      userId: args.actorUserId,
+      action: 'queue.entry.updated',
+      resourceType: 'queue',
+      resourceId: args.queueEntryId,
+      metadata: args.data,
+    });
+
+    return toQueueEntryDto(updated);
+  },
+
+  async cancelEntry(args: {
+    organizationId: string;
+    queueEntryId: string;
+    actorUserId?: string | null;
+  }) {
+    const entry = await queueRepository.findById(args.queueEntryId);
+
+    if (!entry || entry.organizationId !== args.organizationId) {
+      throw new NotFoundError('Queue entry not found');
+    }
+
+    await queueRepository.cancelEntry(args.queueEntryId);
+
+    await auditLogService.create({
+      organizationId: args.organizationId,
+      userId: args.actorUserId,
+      action: 'queue.entry.cancelled',
+      resourceType: 'queue',
+      resourceId: args.queueEntryId,
+      metadata: {},
+    });
+
+    return { success: true };
+  },
+
   async autoAssign(args: { organizationId: string; actorUserId?: string | null }) {
     const queueEntries = await queueRepository.findMany({
       organizationId: args.organizationId,
@@ -126,6 +182,7 @@ export const queueService = {
         await queueRepository.update(entry.id, {
           printerId: printer.id,
           queueLabel: `${printer.name} local queue`,
+          source: 'AUTO_ASSIGN',
         });
 
         await jobRepository.update(entry.jobId, {

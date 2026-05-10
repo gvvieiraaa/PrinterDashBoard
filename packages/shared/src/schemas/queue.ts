@@ -31,3 +31,10 @@ export const reorderQueueSchema = z.object({
 
 export type QueueEntryInput = z.infer<typeof queueEntrySchema>;
 export type ReorderQueueInput = z.infer<typeof reorderQueueSchema>;
+
+export const patchQueueEntrySchema = z.object({
+  priority: queuePriorityValueSchema.optional(),
+  printerId: z.string().cuid().nullable().optional(),
+});
+
+export type PatchQueueEntryInput = z.infer<typeof patchQueueEntrySchema>;

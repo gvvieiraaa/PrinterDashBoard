@@ -1,9 +1,17 @@
 import type { PropsWithChildren } from 'react';
 
+import { getCurrentUser } from '@/lib/auth';
+
 import { Sidebar } from './sidebar';
 import { Topbar } from './topbar';
 
 export async function AppShell({ children }: PropsWithChildren): Promise<React.JSX.Element> {
+  const user = await getCurrentUser();
+
+  if (!user) {
+    return <>{children}</>;
+  }
+
   const topbar = await Topbar();
 
   return (

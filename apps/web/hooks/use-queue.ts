@@ -2,9 +2,16 @@
 
 import { useMemo } from 'react';
 
-import { autoAssignQueue, fetchQueue, reorderQueue, type QueueListParams } from '@/lib/api/queue';
+import {
+  autoAssignQueue,
+  cancelQueueEntry,
+  fetchQueue,
+  reorderQueue,
+  updateQueueEntry,
+  type QueueListParams,
+} from '@/lib/api/queue';
 import type { PaginatedResponse, QueueEntrySummaryDto } from '@/lib/api/types';
-import type { ReorderQueueInput } from '@print-farm/shared';
+import type { PatchQueueEntryInput, ReorderQueueInput } from '@print-farm/shared';
 
 import { useApiQuery } from './use-api-query';
 
@@ -21,6 +28,14 @@ export function useQueue(params: QueueListParams) {
       },
       autoAssign: async () => {
         await autoAssignQueue();
+        await query.refetch();
+      },
+      update: async (id: string, data: PatchQueueEntryInput) => {
+        await updateQueueEntry(id, data);
+        await query.refetch();
+      },
+      cancel: async (id: string) => {
+        await cancelQueueEntry(id);
         await query.refetch();
       },
     }),

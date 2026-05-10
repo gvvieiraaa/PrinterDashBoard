@@ -3,6 +3,8 @@ import { Bell, Cpu, ShieldCheck } from 'lucide-react';
 
 import { getCurrentUser } from '@/lib/auth';
 
+import { LogoutButton } from './logout-button';
+
 export async function Topbar(): Promise<React.JSX.Element> {
   const currentUser = await getCurrentUser();
 
@@ -22,7 +24,7 @@ export async function Topbar(): Promise<React.JSX.Element> {
         </Badge>
         <Badge className="gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-slate-200">
           <ShieldCheck className="h-3.5 w-3.5" />
-          {currentUser?.role ?? 'No user'}
+          {currentUser ? `${currentUser.name} · ${currentUser.role}` : 'No user'}
         </Badge>
         <button
           type="button"
@@ -31,6 +33,7 @@ export async function Topbar(): Promise<React.JSX.Element> {
         >
           <Bell className="h-4 w-4" />
         </button>
+        {currentUser ? <LogoutButton /> : null}
       </div>
     </header>
   );

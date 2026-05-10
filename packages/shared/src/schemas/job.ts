@@ -22,9 +22,9 @@ export const jobAttemptSchema = z.object({
 export const jobSchema = z.object({
   id: z.string().cuid().optional(),
   organizationId: z.string().cuid(),
-  projectId: z.string().cuid(),
-  fileAssetId: z.string().cuid(),
-  printProfileId: z.string().cuid(),
+  projectId: z.string().cuid().nullable().optional(),
+  fileAssetId: z.string().cuid().nullable().optional(),
+  printProfileId: z.string().cuid().nullable().optional(),
   createdById: z.string().cuid(),
   title: z.string().min(2).max(160),
   quantity: z.number().int().positive(),
@@ -44,6 +44,10 @@ export const createJobSchema = jobSchema.omit({
   id: true,
 }).extend({
   status: jobStatusSchema.optional().default('DRAFT'),
+  organizationId: z.string().cuid().optional(),
+  createdById: z.string().cuid().optional(),
+  quantity: z.number().int().positive().default(1),
+  priority: queuePrioritySchema.default('NORMAL'),
 });
 
 export const updateJobSchema = createJobSchema

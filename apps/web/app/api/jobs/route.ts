@@ -36,6 +36,7 @@ export async function POST(request: Request): Promise<Response> {
       actorUserId: context.userId,
       input: {
         ...input,
+        organizationId: context.organizationId,
         createdById: context.userId ?? input.createdById,
       },
     });
