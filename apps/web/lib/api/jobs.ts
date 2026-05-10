@@ -1,4 +1,4 @@
-import type { AssignJobInput, CancelJobInput, RequeueJobInput } from '@print-farm/shared';
+import type { AssignJobInput, CancelJobInput, QueuePriority, RequeueJobInput } from '@print-farm/shared';
 
 import type { JobDetailsDto, JobSummaryDto, PaginatedResponse, PrinterSummaryDto } from './types';
 
@@ -11,6 +11,17 @@ export interface JobsListParams {
   priority?: string;
   printerId?: string | null;
   search?: string;
+}
+
+export interface CreateJobPayload {
+  title: string;
+  priority?: QueuePriority;
+  printerId?: string | null;
+  quantity?: number;
+}
+
+export function createJob(payload: CreateJobPayload) {
+  return apiClient.post<{ job: JobSummaryDto; queueEntry: unknown }>('/api/jobs', payload);
 }
 
 export function fetchJobs(params?: JobsListParams) {

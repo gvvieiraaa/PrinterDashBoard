@@ -8,6 +8,7 @@ import { AppPageHeader } from '@/components/common/app-page-header';
 import { EmptyState } from '@/components/common/empty-state';
 import { ErrorState } from '@/components/common/error-state';
 import { LoadingState } from '@/components/common/loading-state';
+import { CreateJobSlideOver } from '@/components/jobs/create-job-slide-over';
 import { JobsTable } from '@/components/jobs/jobs-table';
 import { usePrinters } from '@/hooks/use-printers';
 import { useJobs } from '@/hooks/use-jobs';
@@ -21,6 +22,7 @@ export default function JobsPage(): React.JSX.Element {
     printerId: '',
     search: '',
   });
+  const [showCreate, setShowCreate] = useState(false);
   const [isPending, startTransition] = useTransition();
   const jobs = useJobs({
     page: filters.page,
@@ -54,6 +56,15 @@ export default function JobsPage(): React.JSX.Element {
         eyebrow="Production jobs"
         title="Jobs"
         description="Tabela operacional com filtros reais por status, prioridade, impressora e busca textual, ligada diretamente aos endpoints da plataforma."
+        actions={
+          <button
+            type="button"
+            onClick={() => setShowCreate(true)}
+            className="rounded-[6px] bg-[#238636] px-4 py-2 text-[13px] font-medium text-white transition hover:bg-[#2ea043]"
+          >
+            + Novo Job
+          </button>
+        }
       />
 
       <div className="grid gap-3 rounded-3xl border border-white/10 bg-[#0b1220]/85 p-5 md:grid-cols-4 xl:grid-cols-5">
@@ -153,6 +164,17 @@ export default function JobsPage(): React.JSX.Element {
           </button>
         </div>
       </div>
+
+      {showCreate ? (
+        <CreateJobSlideOver
+          printers={printers.data?.items ?? []}
+          onClose={() => setShowCreate(false)}
+          onSuccess={() => {
+            setShowCreate(false);
+            void jobs.refetch();
+          }}
+        />
+      ) : null}
     </div>
   );
 }
