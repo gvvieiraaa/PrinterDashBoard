@@ -101,6 +101,7 @@ export interface PrinterEventDto {
 export interface ProjectSummaryDto {
   id: string;
   name: string;
+  slug: string;
 }
 
 export interface FileAssetSummaryDto {
@@ -391,4 +392,53 @@ export interface DashboardOverviewDto {
     }
   >;
   recentJobs: JobDetailsDto[];
+}
+
+export interface PricingBreakdownDto {
+  filamentCost: number;
+  electricityCost: number;
+  printerCost: number;
+  laborCost: number;
+  suppliesCost: number;
+  packagingCost: number;
+  subtotal: number;
+  final: number;
+  suggested: number;
+  marketplace: number;
+}
+
+export interface ProductDto {
+  id: string;
+  name: string;
+  description: string | null;
+  fileAssetId: string;
+  fileAsset: { id: string; name: string; mimeType: string; sizeBytes: number };
+  printProfileId: string;
+  printProfile: { id: string; name: string; layerHeightMm: number; requiredMaterial: string | null };
+  weightGrams: number;
+  estimatedPrintHours: number;
+  estimatedLaborHours: number;
+  suppliesCost: number;
+  packagingCost: number;
+  active: boolean;
+  pricing: PricingBreakdownDto;
+}
+
+export interface OrgPricingConfigDto {
+  filamentRatePerGram: number;
+  electricityRatePerHour: number;
+  printerDepreciationPerHour: number;
+  laborRatePerHour: number;
+  finalMultiplier: number;
+  suggestedMultiplier: number;
+  marketplaceMultiplier: number;
+}
+
+export interface PrintProfileDetailDto {
+  id: string;
+  name: string;
+  layerHeightMm: number;
+  requiredMaterial: string | null;
+  requiresAms: boolean;
+  requiredNozzleMm: number | null;
 }
