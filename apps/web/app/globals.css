@@ -48,4 +48,7 @@ a {
   .input-dark {
     @apply w-full rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white outline-none transition focus:border-[#8ef58a]/50;
   }
+  .label-dark {
+    @apply text-xs uppercase tracking-[0.18em] text-slate-500;
+  }
 }
