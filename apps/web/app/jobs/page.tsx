@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, useTransition } from 'react';
+import Link from 'next/link';
+import { Plus } from 'lucide-react';
 
 import { dispatchJob, cancelJob } from '@/lib/api/jobs';
 
@@ -51,9 +53,18 @@ export default function JobsPage(): React.JSX.Element {
   return (
     <div className="space-y-8">
       <AppPageHeader
-        eyebrow="Production jobs"
+        eyebrow="Jobs"
         title="Jobs"
-        description="Tabela operacional com filtros reais por status, prioridade, impressora e busca textual, ligada diretamente aos endpoints da plataforma."
+        description="Manage and track all print jobs."
+        actions={
+          <Link
+            href="/jobs/new"
+            className="flex items-center gap-2 rounded-2xl bg-[#8ef58a] px-4 py-2.5 text-sm font-semibold text-[#09111f] transition hover:bg-[#7ae877]"
+          >
+            <Plus className="h-4 w-4" />
+            New job
+          </Link>
+        }
       />
 
       <div className="grid gap-3 rounded-3xl border border-white/10 bg-[#0b1220]/85 p-5 md:grid-cols-4 xl:grid-cols-5">
