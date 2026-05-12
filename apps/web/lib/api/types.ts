@@ -442,3 +442,16 @@ export interface PrintProfileDetailDto {
   requiresAms: boolean;
   requiredNozzleMm: number | null;
 }
+
+export interface FilamentDto {
+  id: string;
+  name: string;
+  brand: string;
+  material: string;
+  colorHex: string;
+  spoolWeightGrams: number;
+  remainingWeightGrams: number;
+  pricePerGram: number;
+  createdAt: string;
+  updatedAt: string;
+}
