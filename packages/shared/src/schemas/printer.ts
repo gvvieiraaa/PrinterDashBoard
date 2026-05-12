@@ -26,10 +26,10 @@ export const printerEventSchema = z.object({
 
 export const printerSchema = z.object({
   id: z.string().cuid().optional(),
-  organizationId: z.string().cuid(),
+  organizationId: z.string().cuid().optional(),
   locationId: z.string().cuid().nullable(),
   name: z.string().min(2).max(120),
-  vendor: z.literal('Bambu Lab'),
+  vendor: z.string().min(1).max(120),
   model: z.string().min(2).max(120),
   serialNumber: z.string().min(3).max(120).nullable(),
   status: printerStatusSchema,
@@ -41,6 +41,10 @@ export const printerSchema = z.object({
   hasAms: z.boolean(),
   maintenanceBlocked: z.boolean(),
   maintenanceReason: z.string().max(500).nullable(),
+  purchasePriceBrl: z.number().positive().nullable().optional(),
+  expectedLifespanHours: z.number().positive().nullable().optional(),
+  depreciationRatePerHour: z.number().positive().nullable().optional(),
+  ipAddress: z.string().max(255).nullable().optional(),
 });
 
 export const createPrinterSchema = printerSchema.omit({

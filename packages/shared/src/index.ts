@@ -6,6 +6,7 @@ export * from './enums/printer-status';
 export * from './enums/queue-priority';
 export * from './enums/user-role';
 export * from './schemas/connector';
+export * from './schemas/filament';
 export * from './schemas/job';
 export * from './schemas/printer';
 export * from './schemas/queue';
