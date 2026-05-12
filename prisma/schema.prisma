@@ -132,6 +132,10 @@ model Printer {
   maintenanceBlocked  Boolean                 @default(false)
   maintenanceReason   String?
   lastSeenAt          DateTime?
+  purchasePriceBrl        Float?
+  expectedLifespanHours   Float?
+  depreciationRatePerHour Float?
+  ipAddress               String?
   createdAt           DateTime                @default(now())
   updatedAt           DateTime                @updatedAt
   organization        Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
@@ -222,10 +226,12 @@ model Filament {
   colorHex              String
   spoolWeightGrams      Int
   remainingWeightGrams  Int
+  pricePerGram          Float     @default(0)
   createdAt             DateTime  @default(now())
   updatedAt             DateTime  @updatedAt
   organization          Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   amsSlots              AmsSlot[]
+  products              Product[]
 
   @@index([organizationId, material])
 }
@@ -496,6 +502,7 @@ model AuditLog {
 model Product {
   id                  String       @id @default(cuid())
   organizationId      String
+  filamentId          String
   name                String
   description         String?
   fileAssetId         String
@@ -509,6 +516,7 @@ model Product {
   createdAt           DateTime     @default(now())
   updatedAt           DateTime     @updatedAt
   organization        Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  filament            Filament     @relation(fields: [filamentId], references: [id], onDelete: Restrict)
   fileAsset           FileAsset    @relation(fields: [fileAssetId], references: [id], onDelete: Restrict)
   printProfile        PrintProfile @relation(fields: [printProfileId], references: [id], onDelete: Restrict)
 
