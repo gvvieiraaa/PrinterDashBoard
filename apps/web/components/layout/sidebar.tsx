@@ -4,6 +4,7 @@ import {
   Activity,
   BarChart3,
   Home,
+  LayoutGrid,
   Settings,
   ShoppingCart,
   TimerReset,
@@ -16,6 +17,7 @@ import { cn } from '@/lib/utils';
 
 const navigation = [
   { href: '/dashboard', label: 'Dashboard', icon: Home },
+  { href: '/catalog', label: 'Catalog', icon: LayoutGrid },
   { href: '/printers', label: 'Printers', icon: Wrench },
   { href: '/jobs', label: 'Jobs', icon: Activity },
   { href: '/queue', label: 'Queue', icon: TimerReset },
