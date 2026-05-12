@@ -69,6 +69,7 @@ export interface PrinterSummaryDto {
   id: string;
   name: string;
   model: string;
+  vendor: string;
   status: PrinterStatus;
   locationId: string | null;
   location: LocationSummary | null;
@@ -80,6 +81,10 @@ export interface PrinterSummaryDto {
   hasAms: boolean;
   maintenanceBlocked: boolean;
   maintenanceReason: string | null;
+  purchasePriceBrl: number | null;
+  expectedLifespanHours: number | null;
+  depreciationRatePerHour: number | null;
+  ipAddress: string | null;
   supportedMaterials: string[];
   alerts: PrinterAlertDto[];
   snapshots: PrinterSnapshotDto[];

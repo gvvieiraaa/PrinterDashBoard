@@ -1,7 +1,7 @@
 import type { CreatePrinterInput, UpdatePrinterInput } from '@print-farm/shared';
 import type { PrinterStatus } from '@prisma/client';
 
-import { toPrinterDto } from '../mappers/printer-mapper';
+import { toPrinterDetailsDto, toPrinterDto } from '../mappers/printer-mapper';
 import { printerRepository } from '../repositories/printer-repository';
 
 import { NotFoundError } from '@/lib/errors';
@@ -53,6 +53,17 @@ export const printerService = {
       organizationId: args.organizationId,
     });
 
+    // Verify Snapmaker connectivity immediately after registration
+    if (args.input.vendor === 'Snapmaker' && args.input.ipAddress) {
+      try {
+        await fetch(`http://${args.input.ipAddress}/api/v1/status`, {
+          signal: AbortSignal.timeout(3000),
+        });
+      } catch {
+        // Unreachable — status stays OFFLINE. The UI warns the user.
+      }
+    }
+
     await auditLogService.create({
       organizationId: args.organizationId,
       userId: args.actorUserId,
@@ -74,7 +85,7 @@ export const printerService = {
       throw new NotFoundError('Printer not found');
     }
 
-    return printer;
+    return toPrinterDetailsDto(printer);
   },
 
   async update(args: {
@@ -113,6 +124,16 @@ export const printerService = {
       ...(args.input.maintenanceReason !== undefined
         ? { maintenanceReason: args.input.maintenanceReason }
         : {}),
+      ...(args.input.purchasePriceBrl !== undefined
+        ? { purchasePriceBrl: args.input.purchasePriceBrl }
+        : {}),
+      ...(args.input.expectedLifespanHours !== undefined
+        ? { expectedLifespanHours: args.input.expectedLifespanHours }
+        : {}),
+      ...(args.input.depreciationRatePerHour !== undefined
+        ? { depreciationRatePerHour: args.input.depreciationRatePerHour }
+        : {}),
+      ...(args.input.ipAddress !== undefined ? { ipAddress: args.input.ipAddress } : {}),
     };
     const printer = await printerRepository.update(args.printerId, updateData);
 
