@@ -1,18 +1,21 @@
 'use client';
 
 import { useState } from 'react';
+import { Plus } from 'lucide-react';
 
 import { AppPageHeader } from '@/components/common/app-page-header';
 import { EmptyState } from '@/components/common/empty-state';
 import { ErrorState } from '@/components/common/error-state';
 import { LoadingState } from '@/components/common/loading-state';
 import { PrintersTable } from '@/components/printers/printers-table';
+import { PrinterFormSlideOver } from '@/components/printers/printer-form-slide-over';
 import { usePrinters } from '@/hooks/use-printers';
 
 export default function PrintersPage(): React.JSX.Element {
   const [status, setStatus] = useState('');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
+  const [showAddPrinter, setShowAddPrinter] = useState(false);
   const { data, error, isLoading, refetch } = usePrinters({
     page,
     pageSize: 12,
@@ -34,6 +37,16 @@ export default function PrintersPage(): React.JSX.Element {
         eyebrow="Fleet"
         title="Printers"
         description="Inventario operacional da farm com filtros por status, busca por nome ou modelo e acesso rapido aos detalhes de cada maquina."
+        actions={
+          <button
+            type="button"
+            onClick={() => setShowAddPrinter(true)}
+            className="flex items-center gap-2 rounded-2xl bg-[#8ef58a] px-5 py-3 text-sm font-semibold text-[#09111f] transition hover:opacity-90"
+          >
+            <Plus className="h-4 w-4" />
+            Add Printer
+          </button>
+        }
       />
 
       <div className="grid gap-3 rounded-3xl border border-white/10 bg-[#0b1220]/85 p-5 md:grid-cols-[0.28fr_1fr]">
@@ -78,6 +91,16 @@ export default function PrintersPage(): React.JSX.Element {
         total={data.total}
         onPageChange={setPage}
       />
+
+      {showAddPrinter && (
+        <PrinterFormSlideOver
+          onClose={() => setShowAddPrinter(false)}
+          onSaved={() => {
+            setShowAddPrinter(false);
+            void refetch();
+          }}
+        />
+      )}
     </div>
   );
 }
