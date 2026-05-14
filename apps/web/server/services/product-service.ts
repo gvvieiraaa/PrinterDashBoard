@@ -38,6 +38,7 @@ export const productService = {
     description?: string | null;
     fileAssetId: string;
     printProfileId: string;
+    filamentId: string;
     weightGrams: number;
     estimatedPrintHours: number;
     estimatedLaborHours: number;
@@ -54,6 +55,7 @@ export const productService = {
     description: string | null;
     fileAssetId: string;
     printProfileId: string;
+    filamentId: string;
     weightGrams: number;
     estimatedPrintHours: number;
     estimatedLaborHours: number;

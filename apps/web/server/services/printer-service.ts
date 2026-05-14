@@ -49,8 +49,31 @@ export const printerService = {
     input: CreatePrinterInput;
   }) {
     const printer = await printerRepository.create({
-      ...args.input,
       organizationId: args.organizationId,
+      name: args.input.name,
+      vendor: args.input.vendor,
+      model: args.input.model,
+      status: args.input.status,
+      buildVolumeXMm: args.input.buildVolumeXMm,
+      buildVolumeYMm: args.input.buildVolumeYMm,
+      buildVolumeZMm: args.input.buildVolumeZMm,
+      nozzleDiameterMm: args.input.nozzleDiameterMm,
+      supportedMaterials: args.input.supportedMaterials,
+      hasAms: args.input.hasAms,
+      maintenanceBlocked: args.input.maintenanceBlocked,
+      maintenanceReason: args.input.maintenanceReason,
+      ...(args.input.locationId !== undefined ? { locationId: args.input.locationId } : {}),
+      ...(args.input.serialNumber !== undefined ? { serialNumber: args.input.serialNumber } : {}),
+      ...(args.input.purchasePriceBrl !== undefined
+        ? { purchasePriceBrl: args.input.purchasePriceBrl }
+        : {}),
+      ...(args.input.expectedLifespanHours !== undefined
+        ? { expectedLifespanHours: args.input.expectedLifespanHours }
+        : {}),
+      ...(args.input.depreciationRatePerHour !== undefined
+        ? { depreciationRatePerHour: args.input.depreciationRatePerHour }
+        : {}),
+      ...(args.input.ipAddress !== undefined ? { ipAddress: args.input.ipAddress } : {}),
     });
 
     // Verify Snapmaker connectivity immediately after registration

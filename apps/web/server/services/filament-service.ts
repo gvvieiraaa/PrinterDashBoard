@@ -36,7 +36,18 @@ export const filamentService = {
 
   async update(organizationId: string, filamentId: string, input: UpdateFilamentInput) {
     await this.getById(organizationId, filamentId);
-    const filament = await filamentRepository.update(filamentId, input);
+    const updateData = {
+      ...(input.brand !== undefined ? { brand: input.brand } : {}),
+      ...(input.name !== undefined ? { name: input.name } : {}),
+      ...(input.material !== undefined ? { material: input.material } : {}),
+      ...(input.colorHex !== undefined ? { colorHex: input.colorHex } : {}),
+      ...(input.spoolWeightGrams !== undefined ? { spoolWeightGrams: input.spoolWeightGrams } : {}),
+      ...(input.remainingWeightGrams !== undefined
+        ? { remainingWeightGrams: input.remainingWeightGrams }
+        : {}),
+      ...(input.pricePerGram !== undefined ? { pricePerGram: input.pricePerGram } : {}),
+    };
+    const filament = await filamentRepository.update(filamentId, updateData);
     return toFilamentDto(filament);
   },
 

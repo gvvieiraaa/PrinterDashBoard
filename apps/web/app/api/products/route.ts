@@ -25,6 +25,7 @@ export async function POST(request: Request): Promise<Response> {
       description?: string | null;
       fileAssetId: string;
       printProfileId: string;
+      filamentId: string;
       weightGrams: number;
       estimatedPrintHours: number;
       estimatedLaborHours: number;

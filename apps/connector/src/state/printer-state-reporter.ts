@@ -4,7 +4,7 @@ import type { PlatformApiClient } from '../client/platform-api-client';
 import type { PlatformPrinter } from '../types';
 import { retryWithBackoff } from '../types';
 
-import type { ConnectorBambuAdapter } from '../adapters/bambu';
+import type { BambuDispatchAdapter } from '@print-farm/shared';
 
 export class PrinterStateReporter {
   private timer: NodeJS.Timeout | null = null;
@@ -13,7 +13,7 @@ export class PrinterStateReporter {
 
   constructor(
     private readonly client: PlatformApiClient,
-    private readonly adapter: ConnectorBambuAdapter,
+    private readonly adapter: BambuDispatchAdapter,
     private readonly connectorNodeId: string,
     private readonly intervalMs: number,
     private readonly logger: Logger,

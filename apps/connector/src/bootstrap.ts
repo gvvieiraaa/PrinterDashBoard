@@ -1,6 +1,8 @@
 import { mkdir } from 'node:fs/promises';
 
 import { createBambuAdapter } from './adapters/bambu';
+import { MultiPrinterAdapter } from './adapters/multi-adapter';
+import { createSnapmakerAdapter } from './adapters/snapmaker';
 import { PlatformApiClient } from './client/platform-api-client';
 import { loadEnv } from './config/env';
 import { HeartbeatService } from './heartbeat/heartbeat-service';
@@ -23,10 +25,18 @@ export async function bootstrap() {
   const connector = await client.identifyConnector();
   const connectorNodeId = connector.id;
 
-  const adapter = createBambuAdapter({
+  const bambuAdapter = createBambuAdapter({
     env,
     logger: logger.child({ component: 'bambu-adapter' }),
   });
+  const snapmakerAdapter = createSnapmakerAdapter({
+    logger: logger.child({ component: 'snapmaker-adapter' }),
+  });
+  const adapter = new MultiPrinterAdapter(
+    bambuAdapter,
+    snapmakerAdapter,
+    logger.child({ component: 'multi-adapter' }),
+  );
 
   const metrics: ConnectorRuntimeMetrics = {
     activeQueueLocks: 0,
