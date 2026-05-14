@@ -44,7 +44,15 @@ export const printerSchema = z.object({
   purchasePriceBrl: z.number().positive().nullable().optional(),
   expectedLifespanHours: z.number().positive().nullable().optional(),
   depreciationRatePerHour: z.number().positive().nullable().optional(),
-  ipAddress: z.string().max(255).nullable().optional(),
+  ipAddress: z
+    .string()
+    .max(255)
+    .regex(
+      /^[a-zA-Z0-9][a-zA-Z0-9.\-_]*(:\d{1,5})?$/,
+      'Must be a hostname or IP address (no protocol or path)',
+    )
+    .nullable()
+    .optional(),
 });
 
 export const createPrinterSchema = printerSchema.omit({
