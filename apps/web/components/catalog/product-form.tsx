@@ -8,6 +8,7 @@ import { useProjects } from '@/hooks/use-projects';
 import { useProjectFiles } from '@/hooks/use-project-files';
 import { usePrintProfiles } from '@/hooks/use-print-profiles';
 import { usePricingConfig } from '@/hooks/use-pricing-config';
+import { useFilaments } from '@/hooks/use-filaments';
 import { createProduct, updateProduct } from '@/lib/api/products';
 import { calculatePricingClient } from '@/lib/pricing-client';
 import type { ProductDto } from '@/lib/api/types';
@@ -18,6 +19,7 @@ interface FormState {
   projectId: string;
   fileAssetId: string;
   printProfileId: string;
+  filamentId: string;
   weightGrams: string;
   estimatedPrintHours: string;
   estimatedLaborHours: string;
@@ -31,6 +33,7 @@ const EMPTY: FormState = {
   projectId: '',
   fileAssetId: '',
   printProfileId: '',
+  filamentId: '',
   weightGrams: '',
   estimatedPrintHours: '',
   estimatedLaborHours: '',
@@ -45,6 +48,7 @@ function productToFormState(product: ProductDto): FormState {
     projectId: '',
     fileAssetId: product.fileAssetId,
     printProfileId: product.printProfileId,
+    filamentId: product.filamentId,
     weightGrams: String(product.weightGrams),
     estimatedPrintHours: String(product.estimatedPrintHours),
     estimatedLaborHours: String(product.estimatedLaborHours),
@@ -62,6 +66,7 @@ export function ProductForm({ existing }: { existing?: ProductDto }): React.JSX.
   const files = useProjectFiles(form.projectId || null);
   const profiles = usePrintProfiles();
   const pricingConfig = usePricingConfig();
+  const filaments = useFilaments({ page: 1, pageSize: 100 });
 
   function set(field: keyof FormState, value: string) {
     if (field === 'projectId') {
@@ -85,7 +90,8 @@ export function ProductForm({ existing }: { existing?: ProductDto }): React.JSX.
     finalMultiplier: 1.10, suggestedMultiplier: 2.30, marketplaceMultiplier: 1.36,
   };
 
-  const livePricing = calculatePricingClient(numericCosts, liveRates);
+  const selectedFilament = filaments.data?.items.find((f) => f.id === form.filamentId);
+  const livePricing = calculatePricingClient(numericCosts, liveRates, selectedFilament?.pricePerGram);
 
   async function handleSubmit() {
     setIsPending(true);
@@ -95,6 +101,7 @@ export function ProductForm({ existing }: { existing?: ProductDto }): React.JSX.
         description: form.description || null,
         fileAssetId: form.fileAssetId,
         printProfileId: form.printProfileId,
+        filamentId: form.filamentId,
         ...numericCosts,
       };
       if (existing) {
@@ -108,7 +115,7 @@ export function ProductForm({ existing }: { existing?: ProductDto }): React.JSX.
     }
   }
 
-  const isValid = form.name && form.fileAssetId && form.printProfileId && numericCosts.weightGrams > 0;
+  const isValid = form.name && form.fileAssetId && form.printProfileId && form.filamentId && numericCosts.weightGrams > 0;
 
   return (
     <div className="grid gap-8 xl:grid-cols-[1fr_380px]">
@@ -143,6 +150,16 @@ export function ProductForm({ existing }: { existing?: ProductDto }): React.JSX.
               <option value="">Select profile…</option>
               {profiles.data?.items.map((p) => (
                 <option key={p.id} value={p.id}>{p.name} — {p.layerHeightMm}mm {p.requiredMaterial ?? ''}</option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Filament *">
+            <select value={form.filamentId} onChange={(e) => set('filamentId', e.target.value)} className="input-dark" required>
+              <option value="">Select filament…</option>
+              {filaments.data?.items.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {f.brand} {f.name} — {f.material} · R$ {f.pricePerGram.toFixed(3)}/g
+                </option>
               ))}
             </select>
           </Field>

@@ -3,9 +3,11 @@ import type { PricingBreakdownDto, OrgPricingConfigDto } from './api/types';
 export function calculatePricingClient(
   costs: { weightGrams: number; estimatedPrintHours: number; estimatedLaborHours: number; suppliesCost: number; packagingCost: number },
   rates: OrgPricingConfigDto,
+  filamentPricePerGram?: number,
 ): PricingBreakdownDto {
   const r = (v: number) => Math.round(v * 100) / 100;
-  const filamentCost = r(costs.weightGrams * rates.filamentRatePerGram);
+  const filamentRate = filamentPricePerGram ?? rates.filamentRatePerGram;
+  const filamentCost = r(costs.weightGrams * filamentRate);
   const electricityCost = r(costs.estimatedPrintHours * rates.electricityRatePerHour);
   const printerCost = r(costs.estimatedPrintHours * rates.printerDepreciationPerHour);
   const laborCost = r(costs.estimatedLaborHours * rates.laborRatePerHour);

@@ -4,6 +4,7 @@ import { db } from '@/lib/db';
 const productInclude = {
   fileAsset: true,
   printProfile: true,
+  filament: true,
 } satisfies Prisma.ProductInclude;
 
 export type ProductWithRelations = Prisma.ProductGetPayload<{

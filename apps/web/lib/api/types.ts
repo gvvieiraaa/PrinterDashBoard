@@ -425,6 +425,15 @@ export interface ProductDto {
   estimatedLaborHours: number;
   suppliesCost: number;
   packagingCost: number;
+  filamentId: string;
+  filament: {
+    id: string;
+    name: string;
+    brand: string;
+    material: string;
+    colorHex: string;
+    pricePerGram: number;
+  };
   active: boolean;
   pricing: PricingBreakdownDto;
 }

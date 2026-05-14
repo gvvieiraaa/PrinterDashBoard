@@ -14,6 +14,7 @@ export function createProduct(body: {
   description?: string | null;
   fileAssetId: string;
   printProfileId: string;
+  filamentId: string;
   weightGrams: number;
   estimatedPrintHours: number;
   estimatedLaborHours: number;

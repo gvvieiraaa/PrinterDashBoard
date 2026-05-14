@@ -11,7 +11,7 @@ export function toProductDto(product: ProductWithRelations, rates: PricingRates)
       suppliesCost: product.suppliesCost,
       packagingCost: product.packagingCost,
     },
-    rates,
+    { ...rates, filamentRatePerGram: product.filament.pricePerGram },
   );
 
   return {
@@ -37,6 +37,15 @@ export function toProductDto(product: ProductWithRelations, rates: PricingRates)
     estimatedLaborHours: product.estimatedLaborHours,
     suppliesCost: product.suppliesCost,
     packagingCost: product.packagingCost,
+    filamentId: product.filamentId,
+    filament: {
+      id: product.filament.id,
+      name: product.filament.name,
+      brand: product.filament.brand,
+      material: product.filament.material,
+      colorHex: product.filament.colorHex,
+      pricePerGram: product.filament.pricePerGram,
+    },
     active: product.active,
     pricing,
   };
