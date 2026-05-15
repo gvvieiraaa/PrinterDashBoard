@@ -48,7 +48,7 @@ export function ProductSlideOver({
           <div className="grid grid-cols-3 gap-3">
             <Spec label="Weight" value={`${product.weightGrams}g`} />
             <Spec label="Print time" value={`${product.estimatedPrintHours.toFixed(1)}h`} />
-            <Spec label="Material" value={product.printProfile.requiredMaterial ?? '—'} />
+            <Spec label="Material" value={product.printProfile?.requiredMaterial ?? '—'} />
           </div>
 
           <div>
@@ -56,11 +56,13 @@ export function ProductSlideOver({
             <p className="text-sm text-white">{product.fileAsset.name}</p>
           </div>
 
-          <div>
-            <p className="mb-3 text-xs uppercase tracking-[0.18em] text-slate-500">Print profile</p>
-            <p className="text-sm text-white">{product.printProfile.name}</p>
-            <p className="text-xs text-slate-500">{product.printProfile.layerHeightMm}mm layer height</p>
-          </div>
+          {product.printProfile && (
+            <div>
+              <p className="mb-3 text-xs uppercase tracking-[0.18em] text-slate-500">Print profile</p>
+              <p className="text-sm text-white">{product.printProfile.name}</p>
+              <p className="text-xs text-slate-500">{product.printProfile.layerHeightMm}mm layer height</p>
+            </div>
+          )}
 
           <PricingBreakdown pricing={product.pricing} />
         </div>

@@ -4,11 +4,9 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { PricingBreakdown } from './pricing-breakdown';
-import { useProjects } from '@/hooks/use-projects';
-import { useProjectFiles } from '@/hooks/use-project-files';
-import { usePrintProfiles } from '@/hooks/use-print-profiles';
 import { usePricingConfig } from '@/hooks/use-pricing-config';
 import { useFilaments } from '@/hooks/use-filaments';
+import { useScannedFiles } from '@/hooks/use-scan-files';
 import { createProduct, updateProduct } from '@/lib/api/products';
 import { calculatePricingClient } from '@/lib/pricing-client';
 import type { ProductDto } from '@/lib/api/types';
@@ -16,9 +14,7 @@ import type { ProductDto } from '@/lib/api/types';
 interface FormState {
   name: string;
   description: string;
-  projectId: string;
-  fileAssetId: string;
-  printProfileId: string;
+  fileName: string;
   filamentId: string;
   weightGrams: string;
   estimatedPrintHours: string;
@@ -30,9 +26,7 @@ interface FormState {
 const EMPTY: FormState = {
   name: '',
   description: '',
-  projectId: '',
-  fileAssetId: '',
-  printProfileId: '',
+  fileName: '',
   filamentId: '',
   weightGrams: '',
   estimatedPrintHours: '',
@@ -45,9 +39,7 @@ function productToFormState(product: ProductDto): FormState {
   return {
     name: product.name,
     description: product.description ?? '',
-    projectId: '',
-    fileAssetId: product.fileAssetId,
-    printProfileId: product.printProfileId,
+    fileName: product.fileAsset.name,
     filamentId: product.filamentId,
     weightGrams: String(product.weightGrams),
     estimatedPrintHours: String(product.estimatedPrintHours),
@@ -62,18 +54,12 @@ export function ProductForm({ existing }: { existing?: ProductDto }): React.JSX.
   const [form, setForm] = useState<FormState>(existing ? productToFormState(existing) : EMPTY);
   const [isPending, setIsPending] = useState(false);
 
-  const projects = useProjects({ pageSize: 100 });
-  const files = useProjectFiles(form.projectId || null);
-  const profiles = usePrintProfiles();
+  const scannedFiles = useScannedFiles();
   const pricingConfig = usePricingConfig();
   const filaments = useFilaments({ page: 1, pageSize: 100 });
 
   function set(field: keyof FormState, value: string) {
-    if (field === 'projectId') {
-      setForm((prev) => ({ ...prev, projectId: value, fileAssetId: '' }));
-    } else {
-      setForm((prev) => ({ ...prev, [field]: value }));
-    }
+    setForm((prev) => ({ ...prev, [field]: value }));
   }
 
   const numericCosts = {
@@ -99,8 +85,7 @@ export function ProductForm({ existing }: { existing?: ProductDto }): React.JSX.
       const payload = {
         name: form.name,
         description: form.description || null,
-        fileAssetId: form.fileAssetId,
-        printProfileId: form.printProfileId,
+        fileName: form.fileName,
         filamentId: form.filamentId,
         ...numericCosts,
       };
@@ -115,7 +100,7 @@ export function ProductForm({ existing }: { existing?: ProductDto }): React.JSX.
     }
   }
 
-  const isValid = form.name && form.fileAssetId && form.printProfileId && form.filamentId && numericCosts.weightGrams > 0;
+  const isValid = form.name && form.fileName && form.filamentId && numericCosts.weightGrams > 0;
 
   return (
     <div className="grid gap-8 xl:grid-cols-[1fr_380px]">
@@ -132,26 +117,20 @@ export function ProductForm({ existing }: { existing?: ProductDto }): React.JSX.
         </Section>
 
         <Section title="Print configuration">
-          <Field label="Project">
-            <select value={form.projectId} onChange={(e) => set('projectId', e.target.value)} className="input-dark">
-              <option value="">Select project…</option>
-              {projects.data?.items.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-            </select>
-          </Field>
-          <Field label="File (.3mf)">
-            <select value={form.fileAssetId} onChange={(e) => set('fileAssetId', e.target.value)}
-              disabled={!form.projectId} className="input-dark disabled:opacity-40">
+          <Field label="File (.3mf) *">
+            <select value={form.fileName} onChange={(e) => set('fileName', e.target.value)} className="input-dark">
               <option value="">Select file…</option>
-              {files.data?.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
-            </select>
-          </Field>
-          <Field label="Print profile">
-            <select value={form.printProfileId} onChange={(e) => set('printProfileId', e.target.value)} className="input-dark">
-              <option value="">Select profile…</option>
-              {profiles.data?.items.map((p) => (
-                <option key={p.id} value={p.id}>{p.name} — {p.layerHeightMm}mm {p.requiredMaterial ?? ''}</option>
+              {(scannedFiles.data ?? []).map((f) => (
+                <option key={f.name} value={f.name}>
+                  {f.name} ({(f.sizeBytes / 1_048_576).toFixed(1)} MB)
+                </option>
               ))}
             </select>
+            {scannedFiles.data?.length === 0 && (
+              <p className="mt-1 text-xs text-amber-400">
+                No .3mf files found. Place files in PRINT_FILES_DIR on the server.
+              </p>
+            )}
           </Field>
           <Field label="Filament *">
             <select value={form.filamentId} onChange={(e) => set('filamentId', e.target.value)} className="input-dark" required>

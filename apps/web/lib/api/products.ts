@@ -9,11 +9,14 @@ export function fetchProduct(id: string) {
   return apiClient.get<ProductDto>(`/api/products/${id}`);
 }
 
+export function fetchScannedFiles() {
+  return apiClient.get<Array<{ name: string; sizeBytes: number }>>('/api/files/scan');
+}
+
 export function createProduct(body: {
   name: string;
   description?: string | null;
-  fileAssetId: string;
-  printProfileId: string;
+  fileName: string;
   filamentId: string;
   weightGrams: number;
   estimatedPrintHours: number;

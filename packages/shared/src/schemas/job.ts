@@ -24,7 +24,7 @@ export const jobSchema = z.object({
   organizationId: z.string().cuid(),
   projectId: z.string().cuid(),
   fileAssetId: z.string().cuid(),
-  printProfileId: z.string().cuid(),
+  printProfileId: z.string().cuid().nullable().optional(),
   createdById: z.string().cuid(),
   title: z.string().min(2).max(160),
   quantity: z.number().int().positive(),

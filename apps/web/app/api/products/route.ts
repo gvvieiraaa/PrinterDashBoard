@@ -23,8 +23,7 @@ export async function POST(request: Request): Promise<Response> {
     const body = (await request.json()) as {
       name: string;
       description?: string | null;
-      fileAssetId: string;
-      printProfileId: string;
+      fileName: string;
       filamentId: string;
       weightGrams: number;
       estimatedPrintHours: number;

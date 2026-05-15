@@ -33,7 +33,7 @@ export function ProductCard({
       <div className="mt-4 flex flex-wrap gap-3 text-xs text-slate-500">
         <span>{product.weightGrams}g</span>
         <span>{product.estimatedPrintHours.toFixed(1)}h print</span>
-        {product.printProfile.requiredMaterial && <span>{product.printProfile.requiredMaterial}</span>}
+        {product.printProfile?.requiredMaterial && <span>{product.printProfile.requiredMaterial}</span>}
       </div>
     </button>
   );

@@ -25,7 +25,7 @@ export async function GET(request: Request, { params }: RouteParams): Promise<Re
     return new Response(`File not found on disk: ${file.storageKey}`, { status: 404 });
   }
 
-  return new Response(bytes, {
+  return new Response(new Uint8Array(bytes), {
     status: 200,
     headers: {
       'content-type': file.mimeType,

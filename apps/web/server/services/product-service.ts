@@ -123,7 +123,7 @@ export const productService = {
         title: product.name,
         quantity: args.quantity,
         priority: args.priority,
-        ...(args.printerId !== undefined ? { printerId: args.printerId } : {}),
+        printerId: args.printerId ?? null,
         ...(product.printProfile?.requiredMaterial ? { requiredMaterial: product.printProfile.requiredMaterial } : {}),
         requiresAms: product.printProfile?.requiresAms ?? false,
         ...(product.printProfile?.requiredNozzleMm ? { requiredNozzleMm: product.printProfile.requiredNozzleMm } : {}),
