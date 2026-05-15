@@ -25,10 +25,12 @@ export async function bootstrap() {
   const connector = await client.identifyConnector();
   const connectorNodeId = connector.id;
 
-  const bambuAdapter = createBambuAdapter({
-    env,
-    logger: logger.child({ component: 'bambu-adapter' }),
-  });
+  const downloader = new JobDownloader(client, env.DOWNLOAD_DIR, logger.child({ component: 'job-downloader' }));
+
+  const bambuAdapter = createBambuAdapter(
+    { env, logger: logger.child({ component: 'bambu-adapter' }) },
+    downloader,
+  );
   const snapmakerAdapter = createSnapmakerAdapter({
     logger: logger.child({ component: 'snapmaker-adapter' }),
   });
@@ -47,7 +49,6 @@ export async function bootstrap() {
   };
 
   const locker = new JobLocker(client, connectorNodeId, logger.child({ component: 'job-locker' }));
-  const downloader = new JobDownloader(client, env.DOWNLOAD_DIR, logger.child({ component: 'job-downloader' }));
   const reporter = new PrinterStateReporter(
     client,
     adapter,

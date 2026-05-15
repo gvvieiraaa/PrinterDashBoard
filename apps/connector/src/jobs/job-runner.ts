@@ -161,6 +161,7 @@ export class JobRunner {
       serialNumber: candidate.printer.serialNumber,
       nozzleDiameterMm: candidate.printer.nozzleDiameterMm,
       ipAddress: candidate.printer.ipAddress,
+      accessCode: candidate.printer.accessCode,
       hasAms: candidate.printer.hasAms,
       maintenanceBlocked: candidate.printer.maintenanceBlocked,
       maintenanceReason: candidate.printer.maintenanceReason,

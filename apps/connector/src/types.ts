@@ -22,6 +22,7 @@ export const platformPrinterSchema = z.object({
   serialNumber: z.string().nullable(),
   nozzleDiameterMm: z.number().nullable(),
   ipAddress: z.string().nullable().optional(),
+  accessCode: z.string().nullable().optional(),
   hasAms: z.boolean(),
   maintenanceBlocked: z.boolean(),
   maintenanceReason: z.string().nullable(),

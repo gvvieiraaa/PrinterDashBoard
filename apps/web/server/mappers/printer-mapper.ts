@@ -64,6 +64,7 @@ export function toPrinterDto(printer: {
   expectedLifespanHours?: number | null;
   depreciationRatePerHour?: number | null;
   ipAddress?: string | null;
+  accessCode?: string | null;
   supportedMaterials: string[];
   alerts?: Array<{
     id: string;
@@ -103,6 +104,7 @@ export function toPrinterDto(printer: {
     expectedLifespanHours: printer.expectedLifespanHours ?? null,
     depreciationRatePerHour: printer.depreciationRatePerHour ?? null,
     ipAddress: printer.ipAddress ?? null,
+    accessCode: printer.accessCode ?? null,
     supportedMaterials: printer.supportedMaterials,
     alerts: printer.alerts ?? [],
     snapshots: printer.snapshots ?? [],

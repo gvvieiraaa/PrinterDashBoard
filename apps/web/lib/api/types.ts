@@ -85,6 +85,7 @@ export interface PrinterSummaryDto {
   expectedLifespanHours: number | null;
   depreciationRatePerHour: number | null;
   ipAddress: string | null;
+  accessCode: string | null;
   supportedMaterials: string[];
   alerts: PrinterAlertDto[];
   snapshots: PrinterSnapshotDto[];

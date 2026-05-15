@@ -42,6 +42,7 @@ export const bambuAdapterPrinterSchema = z.object({
   serialNumber: z.string().min(1).max(120).nullable(),
   nozzleDiameterMm: z.number().positive().nullable(),
   ipAddress: z.string().max(255).nullable().optional(),
+  accessCode: z.string().max(64).nullable().optional(),
   hasAms: z.boolean(),
   maintenanceBlocked: z.boolean(),
   maintenanceReason: z.string().max(500).nullable(),

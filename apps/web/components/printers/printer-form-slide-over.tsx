@@ -31,6 +31,7 @@ export function PrinterFormSlideOver({
   const [internalName, setInternalName] = useState('');
   const [serialNumber, setSerialNumber] = useState('');
   const [ipAddress, setIpAddress] = useState('');
+  const [accessCode, setAccessCode] = useState('');
   const [purchasePriceBrl, setPurchasePriceBrl] = useState('');
   const [expectedLifespanHours, setExpectedLifespanHours] = useState('');
   const [depreciationRateOverride, setDepreciationRateOverride] = useState('');
@@ -77,6 +78,7 @@ export function PrinterFormSlideOver({
         maintenanceReason: null,
         ...(serialNumber.trim() ? { serialNumber: serialNumber.trim() } : {}),
         ...(ipAddress.trim() ? { ipAddress: ipAddress.trim() } : {}),
+        ...(accessCode.trim() ? { accessCode: accessCode.trim() } : {}),
         ...(purchasePriceBrl ? { purchasePriceBrl: parseFloat(purchasePriceBrl) } : {}),
         ...(expectedLifespanHours
           ? { expectedLifespanHours: parseFloat(expectedLifespanHours) }
@@ -174,6 +176,20 @@ export function PrinterFormSlideOver({
                     value={ipAddress}
                     onChange={(e) => setIpAddress(e.target.value)}
                     placeholder="192.168.1.x"
+                  />
+                </div>
+                <div>
+                  <label className="label-dark">
+                    Access Code{' '}
+                    {spec.vendor === 'Bambu Lab' && (
+                      <span className="text-xs text-amber-400">(required for Bambu LAN)</span>
+                    )}
+                  </label>
+                  <input
+                    className="input-dark"
+                    value={accessCode}
+                    onChange={(e) => setAccessCode(e.target.value)}
+                    placeholder="8-char code from printer screen"
                   />
                 </div>
               </div>

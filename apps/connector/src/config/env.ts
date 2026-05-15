@@ -11,7 +11,7 @@ const envSchema = z.object({
   LOG_LEVEL: z
     .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace'])
     .default('info'),
-  BAMBU_ADAPTER: z.enum(['mock', 'dispatch']).default('mock'),
+  BAMBU_ADAPTER: z.enum(['mock', 'dispatch', 'lan']).default('mock'),
 });
 
 export type ConnectorEnv = z.infer<typeof envSchema>;

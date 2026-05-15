@@ -53,6 +53,7 @@ export const printerSchema = z.object({
     )
     .nullable()
     .optional(),
+  accessCode: z.string().max(64).nullable().optional(),
 });
 
 export const createPrinterSchema = printerSchema.omit({
