@@ -26,12 +26,14 @@ export function toProductDto(product: ProductWithRelations, rates: PricingRates)
       sizeBytes: product.fileAsset.sizeBytes,
     },
     printProfileId: product.printProfileId,
-    printProfile: {
-      id: product.printProfile.id,
-      name: product.printProfile.name,
-      layerHeightMm: product.printProfile.layerHeightMm,
-      requiredMaterial: product.printProfile.requiredMaterial ?? null,
-    },
+    printProfile: product.printProfile
+      ? {
+          id: product.printProfile.id,
+          name: product.printProfile.name,
+          layerHeightMm: product.printProfile.layerHeightMm,
+          requiredMaterial: product.printProfile.requiredMaterial ?? null,
+        }
+      : null,
     weightGrams: product.weightGrams,
     estimatedPrintHours: product.estimatedPrintHours,
     estimatedLaborHours: product.estimatedLaborHours,

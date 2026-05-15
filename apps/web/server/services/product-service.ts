@@ -5,6 +5,7 @@ import { productRepository } from '../repositories/product-repository';
 import { pricingConfigService } from './pricing-config-service';
 import { dispatchService } from './dispatch-service';
 import { jobService } from './job-service';
+import { fileService } from './file-service';
 import { NotFoundError } from '@/lib/errors';
 
 export const productService = {
@@ -36,8 +37,7 @@ export const productService = {
   async create(organizationId: string, input: {
     name: string;
     description?: string | null;
-    fileAssetId: string;
-    printProfileId: string;
+    fileName: string;
     filamentId: string;
     weightGrams: number;
     estimatedPrintHours: number;
@@ -45,16 +45,27 @@ export const productService = {
     suppliesCost: number;
     packagingCost: number;
   }) {
+    const fileAssetId = await fileService.upsertFromDisk(organizationId, input.fileName);
     const rates = await pricingConfigService.getRates(organizationId);
-    const product = await productRepository.create({ organizationId, ...input });
+    const product = await productRepository.create({
+      organizationId,
+      name: input.name,
+      ...(input.description !== undefined ? { description: input.description } : {}),
+      fileAssetId,
+      filamentId: input.filamentId,
+      weightGrams: input.weightGrams,
+      estimatedPrintHours: input.estimatedPrintHours,
+      estimatedLaborHours: input.estimatedLaborHours,
+      suppliesCost: input.suppliesCost,
+      packagingCost: input.packagingCost,
+    });
     return toProductDto(product, rates);
   },
 
   async update(organizationId: string, productId: string, input: Partial<{
     name: string;
     description: string | null;
-    fileAssetId: string;
-    printProfileId: string;
+    fileName: string;
     filamentId: string;
     weightGrams: number;
     estimatedPrintHours: number;
@@ -64,7 +75,22 @@ export const productService = {
   }>) {
     await this.getById(organizationId, productId);
     const rates = await pricingConfigService.getRates(organizationId);
-    const product = await productRepository.update(productId, input);
+
+    const fileAssetId = input.fileName
+      ? await fileService.upsertFromDisk(organizationId, input.fileName)
+      : undefined;
+
+    const product = await productRepository.update(productId, {
+      ...(input.name !== undefined ? { name: input.name } : {}),
+      ...(input.description !== undefined ? { description: input.description } : {}),
+      ...(fileAssetId !== undefined ? { fileAssetId } : {}),
+      ...(input.filamentId !== undefined ? { filamentId: input.filamentId } : {}),
+      ...(input.weightGrams !== undefined ? { weightGrams: input.weightGrams } : {}),
+      ...(input.estimatedPrintHours !== undefined ? { estimatedPrintHours: input.estimatedPrintHours } : {}),
+      ...(input.estimatedLaborHours !== undefined ? { estimatedLaborHours: input.estimatedLaborHours } : {}),
+      ...(input.suppliesCost !== undefined ? { suppliesCost: input.suppliesCost } : {}),
+      ...(input.packagingCost !== undefined ? { packagingCost: input.packagingCost } : {}),
+    });
     return toProductDto(product, rates);
   },
 
@@ -92,15 +118,15 @@ export const productService = {
         status: 'DRAFT' as const,
         projectId: product.fileAsset.projectId,
         fileAssetId: product.fileAssetId,
-        printProfileId: product.printProfileId,
+        ...(product.printProfileId ? { printProfileId: product.printProfileId } : {}),
         createdById: args.actorUserId,
         title: product.name,
         quantity: args.quantity,
         priority: args.priority,
-        printerId: args.printerId ?? null,
-        requiredMaterial: product.printProfile.requiredMaterial ?? undefined,
-        requiresAms: product.printProfile.requiresAms,
-        requiredNozzleMm: product.printProfile.requiredNozzleMm ?? undefined,
+        ...(args.printerId !== undefined ? { printerId: args.printerId } : {}),
+        ...(product.printProfile?.requiredMaterial ? { requiredMaterial: product.printProfile.requiredMaterial } : {}),
+        requiresAms: product.printProfile?.requiresAms ?? false,
+        ...(product.printProfile?.requiredNozzleMm ? { requiredNozzleMm: product.printProfile.requiredNozzleMm } : {}),
       },
     });
 

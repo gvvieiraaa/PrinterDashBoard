@@ -418,8 +418,8 @@ export interface ProductDto {
   description: string | null;
   fileAssetId: string;
   fileAsset: { id: string; name: string; mimeType: string; sizeBytes: number };
-  printProfileId: string;
-  printProfile: { id: string; name: string; layerHeightMm: number; requiredMaterial: string | null };
+  printProfileId: string | null;
+  printProfile: { id: string; name: string; layerHeightMm: number; requiredMaterial: string | null } | null;
   weightGrams: number;
   estimatedPrintHours: number;
   estimatedLaborHours: number;
