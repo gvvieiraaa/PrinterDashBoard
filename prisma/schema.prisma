@@ -506,7 +506,7 @@ model Product {
   name                String
   description         String?
   fileAssetId         String
-  printProfileId      String
+  printProfileId      String?
   weightGrams         Float
   estimatedPrintHours Float
   estimatedLaborHours Float
@@ -518,7 +518,7 @@ model Product {
   organization        Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   filament            Filament     @relation(fields: [filamentId], references: [id], onDelete: Restrict)
   fileAsset           FileAsset    @relation(fields: [fileAssetId], references: [id], onDelete: Restrict)
-  printProfile        PrintProfile @relation(fields: [printProfileId], references: [id], onDelete: Restrict)
+  printProfile        PrintProfile? @relation(fields: [printProfileId], references: [id], onDelete: Restrict)
 
   @@index([organizationId, active])
   @@index([organizationId, name])
