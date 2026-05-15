@@ -76,8 +76,9 @@ model Organization {
   alerts        Alert[]
   notifications Notification[]
   auditLogs     AuditLog[]
-  products      Product[]
-  pricingConfig OrgPricingConfig?
+  products          Product[]
+  marketplaceOrders MarketplaceOrder[]
+  pricingConfig     OrgPricingConfig?
 }
 
 model User {
@@ -514,6 +515,7 @@ model Product {
   suppliesCost        Float
   packagingCost       Float
   active              Boolean      @default(true)
+  sku                 String?
   createdAt           DateTime     @default(now())
   updatedAt           DateTime     @updatedAt
   organization        Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
@@ -521,8 +523,24 @@ model Product {
   fileAsset           FileAsset    @relation(fields: [fileAssetId], references: [id], onDelete: Restrict)
   printProfile        PrintProfile? @relation(fields: [printProfileId], references: [id], onDelete: Restrict)
 
+  @@unique([organizationId, sku])
   @@index([organizationId, active])
   @@index([organizationId, name])
+}
+
+model MarketplaceOrder {
+  id              String       @id @default(cuid())
+  organizationId  String
+  platform        String
+  externalOrderId String
+  sku             String
+  quantity        Int
+  jobIds          String[]
+  forwardedAt     DateTime     @default(now())
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, platform, externalOrderId])
+  @@index([organizationId, platform])
 }
 
 model OrgPricingConfig {
