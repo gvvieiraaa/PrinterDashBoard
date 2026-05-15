@@ -22,7 +22,10 @@ export async function POST(request: Request): Promise<Response> {
     });
 
     if (!authRes.ok) {
-      throw new BadRequestError('Bambu authentication failed — check email and password');
+      const body = await authRes.text().catch(() => '');
+      throw new BadRequestError(
+        `Bambu authentication failed (HTTP ${authRes.status}): ${body.slice(0, 300)}`,
+      );
     }
 
     const authData = (await authRes.json()) as {

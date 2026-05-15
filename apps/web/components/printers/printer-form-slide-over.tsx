@@ -5,12 +5,8 @@ import { X } from 'lucide-react';
 
 import { createPrinter } from '@/lib/api/printers';
 import type { PrinterSummaryDto } from '@/lib/api/types';
-import { BambuImportTab } from './bambu-import-tab';
-import type { BambuPrinterSpec } from './bambu-import-tab';
 import { ManualImportTab, KNOWN_PRINTER_MODELS } from './manual-import-tab';
 import type { KnownPrinterModel } from './manual-import-tab';
-
-type Tab = 'manual' | 'bambu';
 
 interface PrinterSpec {
   vendor: string;
@@ -31,7 +27,6 @@ export function PrinterFormSlideOver({
   onClose,
   onSaved,
 }: PrinterFormSlideOverProps): React.JSX.Element {
-  const [tab, setTab] = useState<Tab>('manual');
   const [spec, setSpec] = useState<PrinterSpec | null>(null);
   const [internalName, setInternalName] = useState('');
   const [serialNumber, setSerialNumber] = useState('');
@@ -48,7 +43,7 @@ export function PrinterFormSlideOver({
       ? (parseFloat(purchasePriceBrl) / parseFloat(expectedLifespanHours)).toFixed(4)
       : null;
 
-  const handleManualSelect = (model: KnownPrinterModel) => {
+  const handleModelSelect = (model: KnownPrinterModel) => {
     setSpec({
       vendor: model.vendor,
       model: model.model,
@@ -57,21 +52,6 @@ export function PrinterFormSlideOver({
       buildVolumeZMm: model.buildZ,
       nozzleDiameterMm: model.nozzle,
       hasAms: model.hasAms,
-    });
-  };
-
-  const handleBambuSelect = (bambu: BambuPrinterSpec) => {
-    const known = KNOWN_PRINTER_MODELS.find((m) => m.model === bambu.model);
-    setInternalName(bambu.name);
-    setSerialNumber(bambu.serial);
-    setSpec({
-      vendor: bambu.vendor,
-      model: bambu.model,
-      buildVolumeXMm: known?.buildX ?? 256,
-      buildVolumeYMm: known?.buildY ?? 256,
-      buildVolumeZMm: known?.buildZ ?? 256,
-      nozzleDiameterMm: known?.nozzle ?? 0.4,
-      hasAms: known?.hasAms ?? false,
     });
   };
 
@@ -135,33 +115,9 @@ export function PrinterFormSlideOver({
           </button>
         </div>
 
-        <div className="flex border-b border-white/10">
-          {(['manual', 'bambu'] as Tab[]).map((t) => (
-            <button
-              key={t}
-              type="button"
-              onClick={() => {
-                setTab(t);
-                setSpec(null);
-              }}
-              className={`flex-1 py-3 text-sm font-medium transition ${
-                tab === t
-                  ? 'border-b-2 border-[#8ef58a] text-[#8ef58a]'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              {t === 'bambu' ? 'Import Bambu Cloud' : 'Manual / Model Picker'}
-            </button>
-          ))}
-        </div>
-
         <div className="flex-1 overflow-y-auto px-6 py-5">
           {!spec ? (
-            tab === 'bambu' ? (
-              <BambuImportTab onSelect={handleBambuSelect} />
-            ) : (
-              <ManualImportTab onSelect={handleManualSelect} />
-            )
+            <ManualImportTab onSelect={handleModelSelect} />
           ) : (
             <form onSubmit={(e) => void handleSubmit(e)} className="space-y-5">
               {error && (
