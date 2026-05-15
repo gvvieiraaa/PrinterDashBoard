@@ -98,6 +98,11 @@ export const printerRepository = {
       },
       include: {
         location: true,
+        alerts: {
+          where: { resolvedAt: null },
+          take: 3,
+          orderBy: { createdAt: 'desc' },
+        },
         amsUnits: {
           include: {
             slots: {

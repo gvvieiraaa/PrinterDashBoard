@@ -13,12 +13,12 @@ export function toJobDto(job: {
   project?: {
     id: string;
     name: string;
-  };
+  } | null;
   fileAsset?: {
     id: string;
     name: string;
     mimeType: string;
-  };
+  } | null;
   printProfile?: {
     id: string;
     name: string;

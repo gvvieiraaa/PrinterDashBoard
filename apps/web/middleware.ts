@@ -6,12 +6,11 @@ import { SESSION_COOKIE } from '@/lib/auth/constants';
 const PUBLIC_PATHS = ['/login', '/api/auth/login', '/api/auth/logout'];
 const CONNECTOR_PREFIX = '/api/connectors';
 
-const encodedSecret = new TextEncoder().encode(process.env.AUTH_SECRET ?? '');
-
 async function isAuthenticated(token: string | undefined): Promise<boolean> {
   if (!token) return false;
   try {
-    await jwtVerify(token, encodedSecret, { algorithms: ['HS256'] });
+    const secret = new TextEncoder().encode(process.env.AUTH_SECRET ?? '');
+    await jwtVerify(token, secret, { algorithms: ['HS256'] });
     return true;
   } catch {
     return false;

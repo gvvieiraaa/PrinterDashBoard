@@ -1,6 +1,5 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 
 interface LoginFormProps {
@@ -8,7 +7,6 @@ interface LoginFormProps {
 }
 
 export function LoginForm({ next }: LoginFormProps): React.JSX.Element {
-  const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -33,8 +31,7 @@ export function LoginForm({ next }: LoginFormProps): React.JSX.Element {
         return;
       }
 
-      router.replace(next);
-      router.refresh();
+      window.location.assign(next);
     } catch {
       setError('Network error');
     } finally {
