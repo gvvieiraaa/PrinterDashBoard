@@ -7,15 +7,13 @@ import { marketplaceRepository } from '../repositories/marketplace-repository';
 const MARKETPLACE_PROJECT_SLUG = 'marketplace-orders';
 
 async function findOrCreateMarketplaceProject(organizationId: string): Promise<string> {
-  const existing = await db.project.findFirst({
-    where: { organizationId, slug: MARKETPLACE_PROJECT_SLUG },
+  const project = await db.project.upsert({
+    where: { organizationId_slug: { organizationId, slug: MARKETPLACE_PROJECT_SLUG } },
+    update: {},
+    create: { organizationId, name: 'Marketplace Orders', slug: MARKETPLACE_PROJECT_SLUG },
     select: { id: true },
   });
-  if (existing) return existing.id;
-  const created = await db.project.create({
-    data: { organizationId, name: 'Marketplace Orders', slug: MARKETPLACE_PROJECT_SLUG },
-  });
-  return created.id;
+  return project.id;
 }
 
 async function findOrgOwner(organizationId: string): Promise<string> {
@@ -65,7 +63,6 @@ export const marketplaceService = {
     externalOrderId: string;
     sku: string;
     quantity: number;
-    buyerName?: string | null;
   }): Promise<{ alreadyProcessed: boolean; jobIds: string[] }> {
     const existing = await marketplaceRepository.findOrder(
       args.organizationId,
@@ -91,35 +88,47 @@ export const marketplaceService = {
 
     const title = `${product.name} — ${args.platform} #${args.externalOrderId}`;
     const jobIds: string[] = [];
+    let creationError: unknown;
 
     for (let i = 0; i < args.quantity; i++) {
-      const result = await jobService.create({
-        organizationId: args.organizationId,
-        actorUserId: ownerId,
-        input: {
+      try {
+        const result = await jobService.create({
           organizationId: args.organizationId,
-          projectId,
-          fileAssetId: product.fileAssetId,
-          createdById: ownerId,
-          title,
-          quantity: 1,
-          priority: 'NORMAL',
-          status: 'DRAFT',
-          printerId: null,
-          requiresAms: false,
-        },
-      });
-      jobIds.push(result.job.id);
+          actorUserId: ownerId,
+          input: {
+            organizationId: args.organizationId,
+            projectId,
+            fileAssetId: product.fileAssetId,
+            createdById: ownerId,
+            title,
+            quantity: 1,
+            priority: 'NORMAL',
+            status: 'DRAFT',
+            printerId: null,
+            requiresAms: false,
+          },
+        });
+        jobIds.push(result.job.id);
+      } catch (err) {
+        creationError = err;
+        break;
+      }
     }
 
-    await marketplaceRepository.createOrder({
-      organizationId: args.organizationId,
-      platform: args.platform,
-      externalOrderId: args.externalOrderId,
-      sku: args.sku,
-      quantity: args.quantity,
-      jobIds,
-    });
+    // Persist whatever was created so a retry sees the idempotency record
+    // and doesn't create a duplicate batch of jobs.
+    if (jobIds.length > 0) {
+      await marketplaceRepository.createOrder({
+        organizationId: args.organizationId,
+        platform: args.platform,
+        externalOrderId: args.externalOrderId,
+        sku: args.sku,
+        quantity: args.quantity,
+        jobIds,
+      });
+    }
+
+    if (creationError) throw creationError;
 
     return { alreadyProcessed: false, jobIds };
   },
