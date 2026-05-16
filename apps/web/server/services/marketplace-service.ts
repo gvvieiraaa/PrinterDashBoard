@@ -64,6 +64,10 @@ export const marketplaceService = {
     sku: string;
     quantity: number;
   }): Promise<{ alreadyProcessed: boolean; jobIds: string[] }> {
+    if (args.quantity <= 0) {
+      throw new DomainError('VALIDATION_ERROR', 'quantity must be at least 1', 422);
+    }
+
     const existing = await marketplaceRepository.findOrder(
       args.organizationId,
       args.platform,
@@ -88,36 +92,30 @@ export const marketplaceService = {
 
     const title = `${product.name} — ${args.platform} #${args.externalOrderId}`;
     const jobIds: string[] = [];
-    let creationError: unknown;
 
     for (let i = 0; i < args.quantity; i++) {
-      try {
-        const result = await jobService.create({
+      const result = await jobService.create({
+        organizationId: args.organizationId,
+        actorUserId: ownerId,
+        input: {
           organizationId: args.organizationId,
-          actorUserId: ownerId,
-          input: {
-            organizationId: args.organizationId,
-            projectId,
-            fileAssetId: product.fileAssetId,
-            createdById: ownerId,
-            title,
-            quantity: 1,
-            priority: 'NORMAL',
-            status: 'DRAFT',
-            printerId: null,
-            requiresAms: false,
-          },
-        });
-        jobIds.push(result.job.id);
-      } catch (err) {
-        creationError = err;
-        break;
-      }
+          projectId,
+          fileAssetId: product.fileAssetId,
+          createdById: ownerId,
+          title,
+          quantity: 1,
+          priority: 'NORMAL',
+          status: 'DRAFT',
+          printerId: null,
+          requiresAms: false,
+        },
+      });
+      jobIds.push(result.job.id);
     }
 
-    // Persist whatever was created so a retry sees the idempotency record
-    // and doesn't create a duplicate batch of jobs.
-    if (jobIds.length > 0) {
+    // Only persist after all jobs succeed. Handle concurrent requests racing
+    // past the initial idempotency check via unique-constraint catch.
+    try {
       await marketplaceRepository.createOrder({
         organizationId: args.organizationId,
         platform: args.platform,
@@ -126,9 +124,15 @@ export const marketplaceService = {
         quantity: args.quantity,
         jobIds,
       });
+    } catch (err) {
+      const concurrent = await marketplaceRepository.findOrder(
+        args.organizationId,
+        args.platform,
+        args.externalOrderId,
+      );
+      if (concurrent) return { alreadyProcessed: true, jobIds: concurrent.jobIds };
+      throw err;
     }
-
-    if (creationError) throw creationError;
 
     return { alreadyProcessed: false, jobIds };
   },
@@ -138,15 +142,16 @@ export const marketplaceService = {
     platform?: string;
     page: number;
     pageSize: number;
-    skip: number;
-    take: number;
   }) {
+    const skip = (args.page - 1) * args.pageSize;
+    const take = args.pageSize;
+
     const [items, total] = await Promise.all([
       marketplaceRepository.findMany({
         organizationId: args.organizationId,
         ...(args.platform ? { platform: args.platform } : {}),
-        skip: args.skip,
-        take: args.take,
+        skip,
+        take,
       }),
       marketplaceRepository.count({
         organizationId: args.organizationId,
