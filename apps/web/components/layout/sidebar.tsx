@@ -3,6 +3,7 @@
 import {
   Activity,
   BarChart3,
+  Bot,
   Home,
   Layers,
   LayoutGrid,
@@ -25,6 +26,7 @@ const navigation = [
   { href: '/jobs', label: 'Jobs', icon: Activity },
   { href: '/queue', label: 'Queue', icon: TimerReset },
   { href: '/marketplace', label: 'Marketplace', icon: Store },
+  { href: '/agents', label: 'Agents', icon: Bot },
   { href: '/analytics', label: 'Analytics', icon: BarChart3 },
   { href: '/admin', label: 'Admin', icon: Settings },
 ] as const;
