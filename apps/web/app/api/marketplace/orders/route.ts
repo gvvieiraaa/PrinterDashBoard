@@ -7,6 +7,7 @@ import { parsePagination } from '@/lib/api/parse-pagination';
 import { marketplaceService } from '@/server/services/marketplace-service';
 
 const PLATFORMS = ['mercadolivre', 'tiktokshop', 'shopee'] as const;
+const platformSchema = z.enum(PLATFORMS);
 
 const forwardOrderSchema = z.object({
   platform: z.enum(PLATFORMS),
@@ -37,11 +38,7 @@ export async function GET(request: Request): Promise<Response> {
     const context = await assertOrgAccess(request);
     const url = new URL(request.url);
     const { page, pageSize } = parsePagination(url.searchParams);
-    const platformParam = url.searchParams.get('platform');
-    const platform =
-      platformParam && (PLATFORMS as readonly string[]).includes(platformParam)
-        ? platformParam
-        : undefined;
+    const platform = platformSchema.safeParse(url.searchParams.get('platform')).data;
 
     return marketplaceService.listOrders({
       organizationId: context.organizationId,
