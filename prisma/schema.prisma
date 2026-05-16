@@ -541,6 +541,7 @@ model MarketplaceOrder {
 
   @@unique([organizationId, platform, externalOrderId])
   @@index([organizationId, platform])
+  @@index([organizationId, forwardedAt(sort: Desc)])
 }
 
 model OrgPricingConfig {
