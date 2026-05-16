@@ -80,7 +80,7 @@ describe('marketplaceService.getSkuMap', () => {
       { sku: SKU, name: 'Vase', fileAssetId: 'file-1', printProfile: null },
     ]);
     const result = await marketplaceService.getSkuMap(ORG);
-    expect(result[SKU].requiredMaterial).toBeNull();
+    expect(result[SKU]!.requiredMaterial).toBeNull();
   });
 });
 
@@ -177,7 +177,7 @@ describe('marketplaceService.listOrders', () => {
     const result = await marketplaceService.listOrders({ organizationId: ORG, page: 1, pageSize: 20 });
 
     expect(result.items).toHaveLength(1);
-    expect(result.items[0].forwardedAt).toBe(forwardedAt.toISOString());
+    expect(result.items[0]!.forwardedAt).toBe(forwardedAt.toISOString());
     expect(result.total).toBe(1);
     expect(result.page).toBe(1);
   });
