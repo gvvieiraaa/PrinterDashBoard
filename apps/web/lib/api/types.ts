@@ -436,6 +436,7 @@ export interface ProductDto {
     pricePerGram: number;
   };
   active: boolean;
+  sku: string | null;
   pricing: PricingBreakdownDto;
 }
 
@@ -469,4 +470,14 @@ export interface FilamentDto {
   pricePerGram: number;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface MarketplaceOrderDto {
+  id: string;
+  platform: string;
+  externalOrderId: string;
+  sku: string;
+  quantity: number;
+  jobIds: string[];
+  forwardedAt: string;
 }
