@@ -481,3 +481,26 @@ export interface MarketplaceOrderDto {
   jobIds: string[];
   forwardedAt: string;
 }
+
+export interface AgentRunSummary {
+  run_id: string;
+  agent: string;
+  status: 'running' | 'ok' | 'failed' | 'idle';
+  started_at: string;
+  finished_at: string | null;
+  duration_s: number | null;
+  result: Record<string, unknown>;
+  error: string | null;
+}
+
+export interface AgentStatus {
+  agent: string;
+  status: 'running' | 'ok' | 'failed' | 'idle';
+  description: string;
+  type: 'scheduled' | 'interactive';
+  last_run: AgentRunSummary | null;
+}
+
+export interface AgentRun extends AgentRunSummary {
+  logs: string;
+}
