@@ -8,6 +8,7 @@ import {
   LayoutGrid,
   Settings,
   ShoppingCart,
+  Store,
   TimerReset,
   Wrench,
 } from 'lucide-react';
@@ -23,6 +24,7 @@ const navigation = [
   { href: '/filaments', label: 'Filaments', icon: Layers },
   { href: '/jobs', label: 'Jobs', icon: Activity },
   { href: '/queue', label: 'Queue', icon: TimerReset },
+  { href: '/marketplace', label: 'Marketplace', icon: Store },
   { href: '/analytics', label: 'Analytics', icon: BarChart3 },
   { href: '/admin', label: 'Admin', icon: Settings },
 ] as const;
