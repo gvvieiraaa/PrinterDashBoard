@@ -44,6 +44,7 @@ export const productService = {
     estimatedLaborHours: number;
     suppliesCost: number;
     packagingCost: number;
+    sku?: string | null;
   }) {
     const fileAssetId = await fileService.upsertFromDisk(organizationId, input.fileName);
     const rates = await pricingConfigService.getRates(organizationId);
@@ -58,6 +59,7 @@ export const productService = {
       estimatedLaborHours: input.estimatedLaborHours,
       suppliesCost: input.suppliesCost,
       packagingCost: input.packagingCost,
+      ...(input.sku !== undefined ? { sku: input.sku } : {}),
     });
     return toProductDto(product, rates);
   },
@@ -72,6 +74,7 @@ export const productService = {
     estimatedLaborHours: number;
     suppliesCost: number;
     packagingCost: number;
+    sku: string | null;
   }>) {
     await this.getById(organizationId, productId);
     const rates = await pricingConfigService.getRates(organizationId);
@@ -90,6 +93,7 @@ export const productService = {
       ...(input.estimatedLaborHours !== undefined ? { estimatedLaborHours: input.estimatedLaborHours } : {}),
       ...(input.suppliesCost !== undefined ? { suppliesCost: input.suppliesCost } : {}),
       ...(input.packagingCost !== undefined ? { packagingCost: input.packagingCost } : {}),
+      ...(input.sku !== undefined ? { sku: input.sku } : {}),
     });
     return toProductDto(product, rates);
   },
