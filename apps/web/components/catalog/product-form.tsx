@@ -13,6 +13,7 @@ import type { ProductDto } from '@/lib/api/types';
 
 interface FormState {
   name: string;
+  sku: string;
   description: string;
   fileName: string;
   filamentId: string;
@@ -25,6 +26,7 @@ interface FormState {
 
 const EMPTY: FormState = {
   name: '',
+  sku: '',
   description: '',
   fileName: '',
   filamentId: '',
@@ -38,6 +40,7 @@ const EMPTY: FormState = {
 function productToFormState(product: ProductDto): FormState {
   return {
     name: product.name,
+    sku: product.sku ?? '',
     description: product.description ?? '',
     fileName: product.fileAsset.name,
     filamentId: product.filamentId,
@@ -84,6 +87,7 @@ export function ProductForm({ existing }: { existing?: ProductDto }): React.JSX.
     try {
       const payload = {
         name: form.name,
+        sku: form.sku.trim() || null,
         description: form.description || null,
         fileName: form.fileName,
         filamentId: form.filamentId,
@@ -109,6 +113,15 @@ export function ProductForm({ existing }: { existing?: ProductDto }): React.JSX.
           <Field label="Name">
             <input value={form.name} onChange={(e) => set('name', e.target.value)}
               className="input-dark" placeholder="e.g. Demogorgon 480g" />
+          </Field>
+          <Field label="SKU (optional)">
+            <input
+              className="input-dark"
+              value={form.sku}
+              onChange={(e) => setForm((f) => ({ ...f, sku: e.target.value.toUpperCase() }))}
+              placeholder="e.g. VASE-GEO-01 — links to marketplace orders"
+              maxLength={50}
+            />
           </Field>
           <Field label="Description (optional)">
             <textarea value={form.description} onChange={(e) => set('description', e.target.value)}
