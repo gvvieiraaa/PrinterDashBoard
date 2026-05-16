@@ -4,7 +4,7 @@
   "private": true,
   "packageManager": "pnpm@10.10.0",
   "scripts": {
-    "dev": "turbo dev",
+    "dev": "concurrently \"turbo dev\" \"uvicorn server:app --reload --port 8001 --app-dir apps/agents\" --names web,agents --prefix-colors cyan,yellow",
     "dev:web": "turbo dev --filter=@print-farm/web",
     "build": "turbo build",
     "lint": "turbo lint",
@@ -18,15 +18,16 @@
     "db:studio": "prisma studio"
   },
   "devDependencies": {
-    "@typescript-eslint/eslint-plugin": "^8.30.1",
-    "@typescript-eslint/parser": "^8.30.1",
     "@eslint/js": "^9.25.1",
     "@next/eslint-plugin-next": "^15.3.1",
     "@types/bcryptjs": "^2.4.6",
     "@types/node": "^22.15.3",
-    "bcryptjs": "^2.4.3",
     "@types/react": "^19.1.2",
     "@types/react-dom": "^19.1.2",
+    "@typescript-eslint/eslint-plugin": "^8.30.1",
+    "@typescript-eslint/parser": "^8.30.1",
+    "bcryptjs": "^2.4.3",
+    "concurrently": "^9.2.1",
     "cross-env": "^7.0.3",
     "eslint": "^9.25.1",
     "eslint-config-prettier": "^10.1.2",
