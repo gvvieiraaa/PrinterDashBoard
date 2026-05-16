@@ -5,6 +5,7 @@ import { SESSION_COOKIE } from '@/lib/auth/constants';
 
 const PUBLIC_PATHS = ['/login', '/api/auth/login', '/api/auth/logout'];
 const CONNECTOR_PREFIX = '/api/connectors';
+const MARKETPLACE_PREFIX = '/api/marketplace';
 
 async function isAuthenticated(token: string | undefined): Promise<boolean> {
   if (!token) return false;
@@ -23,6 +24,7 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
   if (
     PUBLIC_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`)) ||
     pathname.startsWith(CONNECTOR_PREFIX) ||
+    pathname.startsWith(MARKETPLACE_PREFIX) ||
     pathname.startsWith('/_next') ||
     pathname.startsWith('/favicon')
   ) {
