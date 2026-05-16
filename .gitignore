@@ -15,3 +15,9 @@ pnpm-lock.yaml
 .superpowers/
 prisma/migrations
 .gstack/
+
+# Agents
+apps/agents/data/runs/
+apps/agents/__pycache__/
+apps/agents/**/__pycache__/
+apps/agents/.venv/

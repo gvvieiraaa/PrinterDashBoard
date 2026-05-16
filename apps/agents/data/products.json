@@ -1,0 +1,44 @@
+[
+  {
+    "id": "VASE-01",
+    "name": "Vaso Geométrico 3D",
+    "description": "Vaso decorativo com design geométrico moderno, impresso em PLA de alta qualidade. Perfeito para plantas pequenas ou como peça decorativa.",
+    "tags": ["vaso", "decoração", "geométrico", "3D", "casa"],
+    "images": ["images/vase-01-front.jpg", "images/vase-01-side.jpg"],
+    "cost_brl": 12.0,
+    "base_price_brl": 49.9,
+    "material": "PLA",
+    "print_time_hours": 4.5,
+    "weight_grams": 180,
+    "dimensions_mm": "100x100x150",
+    "listings": {}
+  },
+  {
+    "id": "KEYCHAIN-01",
+    "name": "Chaveiro Personalizado 3D",
+    "description": "Chaveiro resistente impresso em PETG, disponível em várias cores. Pode ser personalizado com nome ou iniciais.",
+    "tags": ["chaveiro", "personalizado", "presente", "3D"],
+    "images": ["images/keychain-01.jpg"],
+    "cost_brl": 3.5,
+    "base_price_brl": 19.9,
+    "material": "PETG",
+    "print_time_hours": 0.75,
+    "weight_grams": 25,
+    "dimensions_mm": "60x30x5",
+    "listings": {}
+  },
+  {
+    "id": "ORGANIZER-01",
+    "name": "Organizador de Mesa Modular",
+    "description": "Sistema modular de organização para mesa de trabalho. Encaixe múltiplos módulos para criar seu organizador personalizado.",
+    "tags": ["organização", "mesa", "escritório", "modular", "home office"],
+    "images": ["images/organizer-01.jpg"],
+    "cost_brl": 18.0,
+    "base_price_brl": 64.9,
+    "material": "PLA",
+    "print_time_hours": 6.0,
+    "weight_grams": 250,
+    "dimensions_mm": "150x100x80",
+    "listings": {}
+  }
+]
