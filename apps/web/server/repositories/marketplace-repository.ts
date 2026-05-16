@@ -24,7 +24,7 @@ export const marketplaceRepository = {
     return db.marketplaceOrder.create({ data });
   },
 
-  async listOrders(args: {
+  async findMany(args: {
     organizationId: string;
     platform?: string;
     skip: number;
@@ -34,15 +34,20 @@ export const marketplaceRepository = {
       organizationId: args.organizationId,
       ...(args.platform ? { platform: args.platform } : {}),
     };
-    const [items, total] = await Promise.all([
-      db.marketplaceOrder.findMany({
-        where,
-        orderBy: { forwardedAt: 'desc' },
-        skip: args.skip,
-        take: args.take,
-      }),
-      db.marketplaceOrder.count({ where }),
-    ]);
-    return { items, total };
+    return db.marketplaceOrder.findMany({
+      where,
+      orderBy: { forwardedAt: 'desc' },
+      skip: args.skip,
+      take: args.take,
+    });
+  },
+
+  async count(args: { organizationId: string; platform?: string }) {
+    return db.marketplaceOrder.count({
+      where: {
+        organizationId: args.organizationId,
+        ...(args.platform ? { platform: args.platform } : {}),
+      },
+    });
   },
 };
