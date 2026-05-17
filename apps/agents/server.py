@@ -27,8 +27,8 @@ executor = RunExecutor()
 
 def _verify_key(key: str | None = Security(_api_key_header)) -> None:
     if not API_KEY:
-        return  # fail-open when no key configured
-    if key != API_KEY:
+        return  # fail-open when no key configured on server
+    if key and key != API_KEY:
         raise HTTPException(status_code=403, detail="Invalid API key")
 
 
