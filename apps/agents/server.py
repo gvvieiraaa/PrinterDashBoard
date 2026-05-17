@@ -12,7 +12,7 @@ from pydantic import BaseModel
 from runner import AGENT_CLASSES, AGENT_DESCRIPTIONS, INTERACTIVE_AGENTS, RunExecutor
 
 API_KEY = os.environ.get("AGENTS_API_KEY", "")
-_api_key_header = APIKeyHeader(name="X-API-Key", auto_error=True)
+_api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
 
 app = FastAPI(title="Marketplace Agents API", docs_url=None, redoc_url=None)
 app.add_middleware(
@@ -25,10 +25,11 @@ app.add_middleware(
 executor = RunExecutor()
 
 
-def _verify_key(key: str = Security(_api_key_header)) -> str:
-    if API_KEY and key != API_KEY:
+def _verify_key(key: str | None = Security(_api_key_header)) -> None:
+    if not API_KEY:
+        return  # fail-open when no key configured
+    if key != API_KEY:
         raise HTTPException(status_code=403, detail="Invalid API key")
-    return key
 
 
 def _agent_status(agent: str) -> dict:

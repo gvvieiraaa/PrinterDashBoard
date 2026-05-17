@@ -32,7 +32,7 @@ def test_list_agents_rejects_wrong_key():
 
 def test_list_agents_rejects_missing_key():
     response = client.get("/api/agents")
-    assert response.status_code in (401, 403, 422)
+    assert response.status_code == 403
 
 
 def test_run_unknown_agent_returns_404():
