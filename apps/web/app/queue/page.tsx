@@ -16,7 +16,7 @@ export default function QueuePage(): React.JSX.Element {
   const [selectedEntryId, setSelectedEntryId] = useState<string | null>(null);
   const [, startTransition] = useTransition();
 
-  const queue = useQueue({ page: 1, pageSize: 200 });
+  const queue = useQueue({ page: 1, pageSize: 100 });
   const printers = usePrinters({ page: 1, pageSize: 100 });
   const connectors = useConnectors();
 

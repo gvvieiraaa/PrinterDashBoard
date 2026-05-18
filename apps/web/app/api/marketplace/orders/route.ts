@@ -34,7 +34,6 @@ export async function POST(request: Request): Promise<Response> {
 
 export async function GET(request: Request): Promise<Response> {
   return safeRouteHandler(async () => {
-    assertMarketplaceAccess(request);
     const context = await assertOrgAccess(request);
     const url = new URL(request.url);
     const { page, pageSize } = parsePagination(url.searchParams);
