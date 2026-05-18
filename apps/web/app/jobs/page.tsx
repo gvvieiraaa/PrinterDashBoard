@@ -11,10 +11,60 @@ import { EmptyState } from '@/components/common/empty-state';
 import { ErrorState } from '@/components/common/error-state';
 import { LoadingState } from '@/components/common/loading-state';
 import { JobsTable } from '@/components/jobs/jobs-table';
-import { usePrinters } from '@/hooks/use-printers';
+import { QueueEntrySlideOver } from '@/components/queue/queue-entry-slide-over';
+import { QueueTable, type QueueFilterValue } from '@/components/queue/queue-table';
+import { useConnectors } from '@/hooks/use-connectors';
 import { useJobs } from '@/hooks/use-jobs';
+import { usePrinters } from '@/hooks/use-printers';
+import { useQueue } from '@/hooks/use-queue';
+import { cn } from '@/lib/utils';
+
+type Tab = 'jobs' | 'queue';
 
 export default function JobsPage(): React.JSX.Element {
+  const [tab, setTab] = useState<Tab>('jobs');
+
+  return (
+    <div className="space-y-6">
+      <AppPageHeader
+        eyebrow="Jobs"
+        title="Jobs"
+        description="Manage print jobs and the active dispatch queue."
+        actions={
+          <Link
+            href="/jobs/new"
+            className="flex items-center gap-2 rounded-2xl bg-[#8ef58a] px-4 py-2.5 text-sm font-semibold text-[#09111f] transition hover:bg-[#7ae877]"
+          >
+            <Plus className="h-4 w-4" />
+            New job
+          </Link>
+        }
+      />
+
+      <div className="flex gap-1 rounded-2xl border border-white/10 bg-[#0b1220]/85 p-1 w-fit">
+        {(['jobs', 'queue'] as const).map((t) => (
+          <button
+            key={t}
+            type="button"
+            onClick={() => setTab(t)}
+            className={cn(
+              'rounded-xl px-5 py-2 text-sm font-medium transition',
+              tab === t
+                ? 'bg-[#8ef58a] text-[#09111f] shadow-sm'
+                : 'text-white/60 hover:text-white',
+            )}
+          >
+            {t === 'jobs' ? 'All Jobs' : 'Print Queue'}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'jobs' ? <AllJobsTab /> : <PrintQueueTab />}
+    </div>
+  );
+}
+
+function AllJobsTab(): React.JSX.Element {
   const [filters, setFilters] = useState({
     page: 1,
     pageSize: 12,
@@ -51,64 +101,43 @@ export default function JobsPage(): React.JSX.Element {
   }
 
   return (
-    <div className="space-y-8">
-      <AppPageHeader
-        eyebrow="Jobs"
-        title="Jobs"
-        description="Manage and track all print jobs."
-        actions={
-          <Link
-            href="/jobs/new"
-            className="flex items-center gap-2 rounded-2xl bg-[#8ef58a] px-4 py-2.5 text-sm font-semibold text-[#09111f] transition hover:bg-[#7ae877]"
-          >
-            <Plus className="h-4 w-4" />
-            New job
-          </Link>
-        }
-      />
-
+    <div className="space-y-4">
       <div className="grid gap-3 rounded-3xl border border-white/10 bg-[#0b1220]/85 p-5 md:grid-cols-4 xl:grid-cols-5">
         <select
           className="rounded-2xl border border-white/10 bg-[#09101d] px-4 py-3 text-sm text-white outline-none"
           value={filters.status}
-          onChange={(event) => setFilters((current) => ({ ...current, page: 1, status: event.target.value }))}
+          onChange={(e) => setFilters((f) => ({ ...f, page: 1, status: e.target.value }))}
         >
           <option value="">All statuses</option>
-          {['DRAFT', 'QUEUED', 'READY', 'DISPATCHING', 'PRINTING', 'PAUSED', 'COMPLETED', 'FAILED', 'CANCELED'].map((value) => (
-            <option key={value} value={value}>
-              {value}
-            </option>
+          {['DRAFT', 'QUEUED', 'READY', 'DISPATCHING', 'PRINTING', 'PAUSED', 'COMPLETED', 'FAILED', 'CANCELED'].map((v) => (
+            <option key={v} value={v}>{v}</option>
           ))}
         </select>
         <select
           className="rounded-2xl border border-white/10 bg-[#09101d] px-4 py-3 text-sm text-white outline-none"
           value={filters.priority}
-          onChange={(event) => setFilters((current) => ({ ...current, page: 1, priority: event.target.value }))}
+          onChange={(e) => setFilters((f) => ({ ...f, page: 1, priority: e.target.value }))}
         >
           <option value="">All priorities</option>
-          {['LOW', 'NORMAL', 'HIGH', 'URGENT'].map((value) => (
-            <option key={value} value={value}>
-              {value}
-            </option>
+          {['LOW', 'NORMAL', 'HIGH', 'URGENT'].map((v) => (
+            <option key={v} value={v}>{v}</option>
           ))}
         </select>
         <select
           className="rounded-2xl border border-white/10 bg-[#09101d] px-4 py-3 text-sm text-white outline-none"
           value={filters.printerId}
-          onChange={(event) => setFilters((current) => ({ ...current, page: 1, printerId: event.target.value }))}
+          onChange={(e) => setFilters((f) => ({ ...f, page: 1, printerId: e.target.value }))}
         >
           <option value="">All printers</option>
-          {printers.data?.items.map((printer) => (
-            <option key={printer.id} value={printer.id}>
-              {printer.name}
-            </option>
+          {printers.data?.items.map((p) => (
+            <option key={p.id} value={p.id}>{p.name}</option>
           ))}
         </select>
         <input
           className="rounded-2xl border border-white/10 bg-[#09101d] px-4 py-3 text-sm text-white outline-none placeholder:text-slate-500 xl:col-span-2"
           placeholder="Search by title, project or file"
           value={filters.search}
-          onChange={(event) => setFilters((current) => ({ ...current, page: 1, search: event.target.value }))}
+          onChange={(e) => setFilters((f) => ({ ...f, page: 1, search: e.target.value }))}
         />
       </div>
 
@@ -128,11 +157,7 @@ export default function JobsPage(): React.JSX.Element {
           }
           onCancel={(jobId) => {
             const reason = window.prompt('Cancel reason');
-
-            if (!reason || reason.trim().length < 2) {
-              return;
-            }
-
+            if (!reason || reason.trim().length < 2) return;
             startTransition(async () => {
               await cancelJob(jobId, { reason });
               await jobs.refetch();
@@ -150,7 +175,7 @@ export default function JobsPage(): React.JSX.Element {
             type="button"
             disabled={filters.page <= 1 || isPending}
             className="rounded-full border border-white/10 px-4 py-2 text-sm text-slate-200 transition hover:bg-white/[0.06] disabled:opacity-40"
-            onClick={() => setFilters((current) => ({ ...current, page: current.page - 1 }))}
+            onClick={() => setFilters((f) => ({ ...f, page: f.page - 1 }))}
           >
             Previous
           </button>
@@ -158,12 +183,108 @@ export default function JobsPage(): React.JSX.Element {
             type="button"
             disabled={jobs.data.page * jobs.data.pageSize >= jobs.data.total || isPending}
             className="rounded-full border border-white/10 px-4 py-2 text-sm text-slate-200 transition hover:bg-white/[0.06] disabled:opacity-40"
-            onClick={() => setFilters((current) => ({ ...current, page: current.page + 1 }))}
+            onClick={() => setFilters((f) => ({ ...f, page: f.page + 1 }))}
           >
             Next
           </button>
         </div>
       </div>
+    </div>
+  );
+}
+
+function PrintQueueTab(): React.JSX.Element {
+  const [activeFilter, setActiveFilter] = useState<QueueFilterValue>(undefined);
+  const [selectedEntryId, setSelectedEntryId] = useState<string | null>(null);
+  const [, startTransition] = useTransition();
+
+  const queue = useQueue({ page: 1, pageSize: 100 });
+  const printers = usePrinters({ page: 1, pageSize: 100 });
+  const connectors = useConnectors();
+
+  if (queue.isLoading || printers.isLoading) {
+    return <LoadingState title="Carregando fila" />;
+  }
+
+  if (queue.error || printers.error || !queue.data) {
+    return (
+      <ErrorState
+        onRetry={() => {
+          void queue.refetch();
+          void printers.refetch();
+        }}
+        description={queue.error?.message ?? printers.error?.message}
+      />
+    );
+  }
+
+  const entries = queue.data.items;
+  const printerList = printers.data?.items ?? [];
+  const activeConnector = connectors.data?.find((c) => c.status === 'ONLINE');
+  const selectedEntry = selectedEntryId ? (entries.find((e) => e.id === selectedEntryId) ?? null) : null;
+
+  function handleBumpToTop(entryId: string) {
+    const entry = entries.find((e) => e.id === entryId);
+    if (!entry) return;
+    const scope = entries.filter((e) => e.printerId === entry.printerId);
+    const others = scope.filter((e) => e.id !== entryId);
+    const reordered = [entry, ...others].map((e, i) => ({ queueEntryId: e.id, position: i + 1 }));
+    startTransition(async () => {
+      await queue.reorder({ printerId: entry.printerId ?? null, entries: reordered });
+    });
+  }
+
+  return (
+    <div className="space-y-4">
+      {activeConnector ? (
+        <div className="flex items-center gap-2 rounded-[6px] border border-[rgba(163,113,247,0.15)] bg-[rgba(163,113,247,0.06)] px-4 py-[5px] text-[11px] text-[#a371f7]">
+          <span className="h-[6px] w-[6px] animate-pulse rounded-full bg-[#a371f7] shadow-[0_0_5px_#a371f7]" />
+          <span>Agente ativo · {activeConnector.name}</span>
+          <button type="button" className="ml-auto underline underline-offset-2 opacity-70 hover:opacity-100">
+            Pausar agente
+          </button>
+        </div>
+      ) : null}
+
+      {entries.length === 0 ? (
+        <EmptyState
+          title="Fila vazia"
+          description="Nenhum job na fila. Quando novos jobs forem enfileirados eles aparecerão aqui."
+        />
+      ) : (
+        <QueueTable
+          entries={entries}
+          printers={printerList}
+          activeFilter={activeFilter}
+          onFilterChange={setActiveFilter}
+          onReorder={(reordered, printerId) =>
+            startTransition(async () => {
+              await queue.reorder({ printerId, entries: reordered });
+            })
+          }
+          onAutoAssign={() =>
+            startTransition(async () => {
+              await queue.autoAssign();
+            })
+          }
+          onEntryClick={(entry) => setSelectedEntryId(entry.id)}
+          {...(selectedEntry ? { selectedEntryId: selectedEntry.id } : {})}
+        />
+      )}
+
+      {selectedEntry ? (
+        <QueueEntrySlideOver
+          entry={selectedEntry}
+          printers={printerList}
+          onClose={() => setSelectedEntryId(null)}
+          onUpdate={async (id, data) => { await queue.update(id, data); }}
+          onCancel={async (id) => {
+            await queue.cancel(id);
+            setSelectedEntryId(null);
+          }}
+          onBumpToTop={handleBumpToTop}
+        />
+      ) : null}
     </div>
   );
 }

@@ -10,7 +10,6 @@ import {
   Settings,
   ShoppingCart,
   Store,
-  TimerReset,
   Wrench,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -24,7 +23,6 @@ const navigation = [
   { href: '/printers', label: 'Printers', icon: Wrench },
   { href: '/filaments', label: 'Filaments', icon: Layers },
   { href: '/jobs', label: 'Jobs', icon: Activity },
-  { href: '/queue', label: 'Queue', icon: TimerReset },
   { href: '/marketplace', label: 'Marketplace', icon: Store },
   { href: '/agents', label: 'Agents', icon: Bot },
   { href: '/analytics', label: 'Analytics', icon: BarChart3 },
